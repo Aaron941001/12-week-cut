@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261130205356">
+<meta name="build" content="20261130205411">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>12 週減脂計畫</title>
 <meta name="description" content="12 週減脂：每日打卡、體重走勢、InBody 紀錄與訓練計畫">
@@ -829,7 +829,13 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
     try {
       const html = await (await fetch(location.pathname + "?b=" + Date.now(), { cache: "no-store" })).text();
       const m = html.match(/<meta name="build" content="([^"]+)"/);
-      if (m && m[1] !== mine) location.reload();
+      if (m && m[1] !== mine) {
+        // Load the new build by a fresh URL so the cache can't hand back the old page, and try each build only once.
+        let tried = null; try { tried = sessionStorage.getItem("reloaded-for"); } catch {}
+        if (tried === m[1]) return;
+        try { sessionStorage.setItem("reloaded-for", m[1]); } catch {}
+        location.replace(location.pathname + "?b=" + m[1] + location.hash);
+      }
     } catch {} finally { busy = false; }
   }
   addEventListener("load", check);
