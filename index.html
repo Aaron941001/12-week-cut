@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="build" content="20261130205356">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>12 週減脂計畫</title>
 <meta name="description" content="12 週減脂：每日打卡、體重走勢、InBody 紀錄與訓練計畫">
@@ -815,6 +816,24 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   function renderAll() { renderHero(); renderToday(); renderStats(); renderChart(); renderInbody(); renderPlan(); }
   load(); renderAll();
   const h = location.hash.slice(1); if (views.includes(h)) show(h, false);
+})();
+</script>
+<script>
+// Home-screen copies on iPhone keep an old page; check for a newer build whenever the app opens or comes back.
+(() => {
+  const mine = document.querySelector('meta[name="build"]').content;
+  let busy = false;
+  async function check() {
+    if (busy || document.visibilityState !== "visible") return;
+    busy = true;
+    try {
+      const html = await (await fetch(location.pathname + "?b=" + Date.now(), { cache: "no-store" })).text();
+      const m = html.match(/<meta name="build" content="([^"]+)"/);
+      if (m && m[1] !== mine) location.reload();
+    } catch {} finally { busy = false; }
+  }
+  addEventListener("load", check);
+  document.addEventListener("visibilitychange", check);
 })();
 </script>
 </body>
