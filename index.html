@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261130205411">
+<meta name="build" content="20261201163318">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>12 週減脂計畫</title>
-<meta name="description" content="12 週減脂：每日打卡、體重走勢、InBody 紀錄與訓練計畫">
+<meta name="description" content="12 週減脂：每日打卡、重訓逐組紀錄、體重與力量走勢、InBody 紀錄與完整計畫">
 <meta name="theme-color" content="#e9ebec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131518" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,6 +32,7 @@
   --bar: #9aa1a8;
   --good: #26914a;
   --warn: #c4561a;
+  --on-plate: #ffffff;
   --display: "Archivo", "Arial Narrow", "Noto Sans TC", sans-serif;
   --text: "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
   --print: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -41,13 +42,13 @@
   :root:not([data-theme="light"]) {
     --floor: #131518; --sheet: #1c1f23; --ink: #eceef0; --muted: #959ca4; --rule: #2d3137;
     --red: #ff4d4f; --blue: #4d8dff; --yellow: #ffc933; --green: #3ec46d; --white-plate: #e6e8ea;
-    --plate-edge: #0c0d0f; --bar: #6f777f; --good: #3ec46d; --warn: #ff8a4d; color-scheme: dark;
+    --plate-edge: #0c0d0f; --bar: #6f777f; --good: #3ec46d; --warn: #ff8a4d; --on-plate: #ffffff; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --floor: #131518; --sheet: #1c1f23; --ink: #eceef0; --muted: #959ca4; --rule: #2d3137;
   --red: #ff4d4f; --blue: #4d8dff; --yellow: #ffc933; --green: #3ec46d; --white-plate: #e6e8ea;
-  --plate-edge: #0c0d0f; --bar: #6f777f; --good: #3ec46d; --warn: #ff8a4d; color-scheme: dark;
+  --plate-edge: #0c0d0f; --bar: #6f777f; --good: #3ec46d; --warn: #ff8a4d; --on-plate: #ffffff; color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
@@ -58,6 +59,7 @@ body {
 }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--floor); }
 button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 
 .wrap {
@@ -127,6 +129,20 @@ nav.top { display: none; }
 .log-head .date .sess.rest { color: var(--muted); font-weight: 500; }
 .tag-today { display: inline-block; font-family: var(--display); font-stretch: 75%; font-size: 12px; font-weight: 800; letter-spacing: .1em; background: var(--red); color: #fff; padding: 1px 6px; margin-right: 6px; vertical-align: 6px; }
 
+/* week strip: each day is a plate that fills as the checklist does */
+.strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding-block: 10px; border-bottom: 1px solid var(--rule); }
+.dc { background: none; border: 0; padding: 4px 0 6px; display: grid; justify-items: center; gap: 2px; cursor: pointer; min-width: 0; }
+.dc .dw { font-size: 11px; font-weight: 900; color: var(--muted); letter-spacing: .1em; }
+.dc svg { width: 36px; height: 36px; display: block; }
+.dc .bg { fill: none; stroke: var(--rule); stroke-width: 3.5; transition: fill .3s; }
+.dc .fg { fill: none; stroke: var(--red); stroke-width: 3.5; transition: stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1); }
+.dc text { font-family: var(--display); font-weight: 800; font-size: 13px; fill: var(--ink); }
+.dc.full .bg { fill: var(--red); }
+.dc.full text { fill: var(--on-plate); }
+.dc.sel { background: var(--floor); box-shadow: inset 0 -3px 0 var(--ink); }
+.dc.td .dw { color: var(--red); }
+.dc:disabled { opacity: .3; cursor: default; }
+
 .weigh { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--rule); }
 .weigh .lb { font-weight: 700; }
 .weigh .lb small { display: block; font-weight: 400; font-size: 12.5px; color: var(--muted); }
@@ -135,7 +151,7 @@ nav.top { display: none; }
   width: 108px; text-align: center; font-family: var(--display); font-stretch: 125%; font-weight: 900; font-size: 30px; line-height: 1;
   border: 0; border-bottom: 3px solid var(--ink); background: transparent; color: var(--ink); padding: 4px 0; border-radius: 0; -moz-appearance: textfield;
 }
-.weigh input::-webkit-outer-spin-button, .weigh input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .weigh input:focus { outline: none; border-bottom-color: var(--red); }
 
 .checks { list-style: none; margin: 0; padding: 0; }
@@ -168,6 +184,77 @@ nav.top { display: none; }
 .stamp.hit { animation: thump .45s cubic-bezier(.2,.9,.3,1.3); }
 @keyframes thump { from { transform: rotate(-9deg) scale(2.2); opacity: 0; } }
 
+/* ---------- session: set-by-set log ---------- */
+.session { margin-top: 18px; }
+.sess-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.sess-top h2 { margin: 0; font-size: 19px; font-weight: 900; line-height: 1.3; min-width: 0; }
+.sess-top .cnt { font-family: var(--display); font-stretch: 125%; font-weight: 900; font-size: 30px; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sess-top .cnt small { font-size: 14px; font-stretch: 100%; color: var(--muted); margin-left: 2px; }
+.setbar { display: flex; gap: 2px; margin: 12px 0 2px; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+.setbar i { flex: 1; height: 8px; background: var(--rule); transition: background .3s; }
+.setbar i.on { background: var(--red); }
+.setbar i.pr { background: var(--yellow); }
+.setbar i.gap { margin-left: 5px; }
+.deload { font-size: 12.5px; font-weight: 700; color: var(--warn); margin: 8px 0 0; }
+
+.ex { border-bottom: 1px solid var(--rule); }
+.ex-h { display: grid; grid-template-columns: 30px 1fr auto 18px; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding-block: 14px; text-align: left; cursor: pointer; }
+.ex-h .no { font-family: var(--display); font-stretch: 75%; font-weight: 800; font-size: 20px; color: var(--muted); }
+.ex-h .nm { min-width: 0; }
+.ex-h b { display: block; font-size: 16px; font-weight: 900; line-height: 1.35; }
+.ex-h small { display: block; font-size: 12.5px; color: var(--muted); }
+.ex-h .n { font-family: var(--display); font-stretch: 110%; font-weight: 900; font-size: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ex.done .ex-h .n, .ex.done .ex-h .no { color: var(--red); }
+.ex.done .ex-h b { color: var(--muted); }
+.ex-h .chev { color: var(--muted); transition: transform .25s; font-size: 14px; }
+.ex[data-open="false"] .chev { transform: rotate(-90deg); }
+.ex[data-open="false"] .ex-b { display: none; }
+.ex-b { padding-bottom: 16px; animation: drop .3s ease; }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+.last { font-family: var(--print); font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+.caution { font-size: 12.5px; line-height: 1.5; border-left: 3px solid var(--yellow); padding: 6px 10px; margin: 0 0 12px; background: color-mix(in srgb, var(--yellow) 12%, var(--sheet)); }
+.sets-h, .setrow { display: grid; grid-template-columns: 26px 1fr 1fr 54px; gap: 8px; align-items: center; }
+.sets-h.bw, .setrow.bw { grid-template-columns: 26px 1fr 54px; }
+.sets-h { font-family: var(--display); font-stretch: 75%; font-size: 12px; font-weight: 800; letter-spacing: .12em; color: var(--muted); margin-bottom: 6px; text-align: center; }
+.setrow { margin-bottom: 8px; }
+.setrow .sn { font-family: var(--display); font-weight: 900; font-size: 18px; text-align: center; color: var(--muted); }
+.setrow .fld { position: relative; min-width: 0; }
+.setrow input {
+  width: 100%; font-family: var(--display); font-stretch: 110%; font-weight: 800; font-size: 22px; text-align: center;
+  padding: 8px 26px 8px 4px; border: 1px solid var(--rule); background: var(--floor); color: var(--ink); border-radius: 0; -moz-appearance: textfield;
+}
+.setrow input::placeholder { color: var(--muted); opacity: .6; }
+.setrow input:focus { outline: none; border-color: var(--ink); }
+.setrow .u { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--muted); pointer-events: none; }
+.setrow.ok input { background: color-mix(in srgb, var(--red) 9%, var(--sheet)); border-color: transparent; }
+.setrow.pr input { background: color-mix(in srgb, var(--yellow) 18%, var(--sheet)); }
+.dbtn { width: 54px; height: 48px; border: 2px solid var(--ink); background: var(--sheet); font-size: 20px; font-weight: 900; display: grid; place-items: center; cursor: pointer; padding: 0; transition: background .15s, transform .15s; }
+.dbtn:active { transform: scale(.9); }
+.setrow.ok .dbtn { background: var(--red); border-color: var(--red); color: var(--on-plate); }
+.setrow.pr .dbtn { background: var(--yellow); border-color: var(--yellow); color: #16181c; font-family: var(--display); font-stretch: 110%; font-size: 16px; }
+.setrow.ok .dbtn.pop { animation: pop .35s cubic-bezier(.2,.9,.3,1.5); }
+@keyframes pop { from { transform: scale(.6); } }
+.addset { width: 100%; min-height: 44px; border: 1.5px dashed var(--rule); background: none; color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 2px; }
+.sess-note { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
+
+/* rest timer */
+.timer {
+  position: fixed; left: 50%; bottom: calc(70px + var(--safe-b)); z-index: 25; display: flex; align-items: center; gap: 12px;
+  padding: 8px 8px 8px 10px; background: var(--ink); color: var(--sheet); box-shadow: 0 12px 30px rgba(0,0,0,.3); white-space: nowrap;
+  transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s, visibility .35s;
+}
+.timer.on { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+.timer svg { width: 46px; height: 46px; display: block; }
+.timer .tb { fill: none; stroke: var(--muted); stroke-width: 5; opacity: .5; }
+.timer .tf { fill: none; stroke: var(--red); stroke-width: 5; }
+.timer .tc { fill: var(--sheet); }
+.timer b { display: block; font-family: var(--display); font-stretch: 125%; font-weight: 900; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; min-width: 70px; }
+.timer span { font-size: 11px; opacity: .7; }
+.timer button { border: 1.5px solid var(--muted); background: none; color: inherit; min-height: 42px; padding: 0 12px; font-weight: 900; font-size: 13px; cursor: pointer; }
+.timer.end { animation: ring .5s ease 4; }
+.timer.end .tf { stroke: var(--yellow); }
+@keyframes ring { 50% { transform: translate(-50%, 0) scale(1.07); } }
+
 /* ---------- progress ---------- */
 .figures { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 3px solid var(--ink); border-bottom: 1px solid var(--rule); }
 .figures > div { padding: 14px 10px 12px 0; min-width: 0; }
@@ -182,6 +269,16 @@ nav.top { display: none; }
 .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
 .legend i { display: inline-block; width: 16px; height: 0; border-top: 3px solid; vertical-align: middle; margin-right: 6px; }
 .note { font-size: 13px; color: var(--muted); margin: 0; }
+select { font: inherit; font-weight: 700; width: 100%; padding: 10px 12px; border: 2px solid var(--ink); background: var(--sheet); color: var(--ink); border-radius: 0; margin-bottom: 10px; }
+
+/* PR board */
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); border-top: 3px solid var(--ink); }
+.rec { padding: 12px 10px 12px 0; border-bottom: 1px solid var(--rule); min-width: 0; }
+.rec b { display: block; font-size: 13px; font-weight: 900; }
+.rec .v { font-family: var(--display); font-stretch: 115%; font-weight: 900; font-size: 28px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rec .v small { font-size: 14px; color: var(--muted); font-stretch: 100%; }
+.rec span { display: block; font-family: var(--print); font-size: 11px; color: var(--muted); }
+.rec.fresh .v { color: var(--yellow); }
 
 /* InBody print-out */
 .printout { font-family: var(--print); background: var(--sheet); border: 1px solid var(--rule); border-bottom: 0; padding: 18px; position: relative; margin-bottom: 8px; }
@@ -189,6 +286,11 @@ nav.top { display: none; }
 .printout .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 2px dashed var(--rule); padding-bottom: 8px; margin-bottom: 12px; }
 .printout .ph b { font-family: var(--display); font-stretch: 110%; font-weight: 900; font-size: 20px; }
 .printout .ph span { font-size: 11.5px; color: var(--muted); text-align: right; }
+.rcpt { display: grid; grid-template-columns: 1fr auto; font-size: 13px; }
+.rcpt span, .rcpt b { padding: 5px 0; border-bottom: 1px dotted var(--rule); }
+.rcpt b { text-align: right; font-weight: 600; }
+.rcpt .hl { color: var(--red); }
+.rcpt-foot { font-size: 11.5px; color: var(--muted); margin: 10px 0 0; line-height: 1.6; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .form .full { grid-column: 1 / -1; }
 .form label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
@@ -207,11 +309,18 @@ td .dl { display: block; font-size: 11px; }
 td .dl.g { color: var(--good); } td .dl.w { color: var(--warn); }
 td.x button { border: 0; background: none; color: var(--muted); font-family: var(--print); font-size: 12px; min-width: 44px; min-height: 36px; cursor: pointer; }
 td.x button.arm { color: var(--red); font-weight: 600; }
+tr.sum td { font-weight: 900; border-bottom: 0; border-top: 2px solid var(--ink); }
 
 /* ---------- plan ---------- */
 .targets td:first-child { font-weight: 700; }
 .targets td.v { font-family: var(--display); font-weight: 800; font-size: 17px; }
 .targets td.v.goal { color: var(--red); }
+.road { display: grid; grid-template-columns: 12fr 3fr 12fr; gap: 3px; margin-top: 16px; }
+.road div { border-top: 5px solid var(--c); padding-top: 6px; font-size: 12px; color: var(--muted); min-width: 0; line-height: 1.45; }
+.road b { display: block; color: var(--ink); font-size: 13px; }
+.road-end { display: flex; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 13px; }
+.road-end b { font-family: var(--display); font-stretch: 115%; font-weight: 900; font-size: 22px; color: var(--red); }
+
 .phase-row { border-top: 3px solid var(--ink); }
 .phase { display: grid; grid-template-columns: 64px 1fr; gap: 14px; padding-block: 14px; border-bottom: 1px solid var(--rule); }
 .phase .pl { width: 64px; height: 64px; border-radius: 50%; background: var(--pc); display: grid; place-items: center; box-shadow: inset 0 0 0 5px color-mix(in srgb, var(--plate-edge) 22%, transparent); }
@@ -225,12 +334,28 @@ td.x button.arm { color: var(--red); font-weight: 600; }
 .phase ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
 .phase ul b { color: var(--ink); }
 
-dl.meals { margin: 0; display: grid; grid-template-columns: max-content 1fr; }
+/* fuel: the day's 1,800 kcal as stacked plates */
+.fuel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.fuel-h b { font-family: var(--display); font-stretch: 125%; font-weight: 900; font-size: 34px; line-height: 1; }
+.fuel-h b small { font-size: 14px; color: var(--muted); font-stretch: 100%; margin-left: 4px; }
+.fuel-h span { font-size: 12px; color: var(--muted); text-align: right; }
+.fuelbar { display: flex; gap: 2px; height: 36px; margin-top: 10px; }
+.fuelbar span { display: grid; place-items: center; min-width: 0; overflow: hidden; white-space: nowrap; font-family: var(--display); font-weight: 800; font-size: 13px; color: var(--on-plate); background: var(--c); }
+.fuelbar span.dk { color: #16181c; }
+.fuel-k { display: flex; gap: 2px; font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+.fuel-k span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+dl.meals { margin: 14px 0 0; display: grid; grid-template-columns: max-content 1fr; border-top: 2px solid var(--ink); }
 dl.meals dt, dl.meals dd { padding-block: 10px; border-bottom: 1px solid var(--rule); margin: 0; }
 dl.meals dt { font-weight: 900; padding-right: 16px; }
 dl.meals dt small { display: block; font-family: var(--print); font-weight: 400; font-size: 11px; color: var(--muted); }
 dl.meals dd { font-size: 14px; color: var(--muted); min-width: 0; }
 .daily { margin-top: 12px; padding: 12px 14px; border-left: 4px solid var(--red); background: color-mix(in srgb, var(--red) 7%, var(--sheet)); font-size: 14px; }
+details.more { margin-top: 12px; border-top: 1px solid var(--rule); }
+details.more summary { cursor: pointer; font-weight: 900; min-height: 48px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more summary::after { content: "+"; font-family: var(--display); font-size: 22px; font-weight: 900; transition: transform .2s; }
+details.more[open] summary::after { transform: rotate(45deg); }
+details.more .tbl { margin-top: 0; }
 
 .prog table td { white-space: normal; text-align: left; vertical-align: top; }
 .prog table td.day { font-weight: 900; width: 52px; }
@@ -241,6 +366,8 @@ dl.meals dd { font-size: 14px; color: var(--muted); min-width: 0; }
 .prog table td .x { font-size: 13px; color: var(--muted); }
 ul.plain { margin: 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
 ul.plain li { margin: 4px 0; }
+ul.plain b { color: var(--ink); }
+.sheet.warn { border-left: 5px solid var(--yellow); }
 
 /* ---------- tabs ---------- */
 nav.tabs {
@@ -255,8 +382,15 @@ nav.tabs button, nav.top button {
 nav.tabs button[aria-selected=true], nav.top button[aria-selected=true] { color: var(--ink); }
 nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; left: 22%; right: 22%; top: -3px; height: 5px; background: var(--red); }
 
-#toast { position: fixed; left: 50%; bottom: calc(76px + var(--safe-b)); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; z-index: 40; background: var(--ink); color: var(--sheet); font-weight: 700; font-size: 14px; padding: 10px 16px; white-space: nowrap; transition: .25s; }
+#toast {
+  position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top, 0px)); transform: translate(-50%, -16px); opacity: 0; pointer-events: none; z-index: 40;
+  background: var(--ink); color: var(--sheet); font-weight: 700; font-size: 14px; padding: 10px 16px; max-width: calc(100vw - 32px); text-align: center;
+  transition: transform .35s cubic-bezier(.2,.9,.3,1.3), opacity .25s;
+}
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
+#toast.pr { background: var(--yellow); color: #16181c; font-family: var(--display); font-stretch: 115%; font-weight: 900; font-size: 20px; padding: 12px 20px; }
+#toast small { display: block; font-family: var(--text); font-stretch: normal; font-size: 13px; font-weight: 700; }
+#fx { position: fixed; inset: 0; pointer-events: none; z-index: 39; }
 
 /* ---------- wide screens ---------- */
 @media (min-width: 900px) {
@@ -265,11 +399,11 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   nav.top { display: flex; gap: 4px; }
   nav.top button { min-height: 40px; padding: 0 14px; }
   nav.top button[aria-selected=true]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: -19px; height: 5px; background: var(--red); }
-  .today-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: start; }
+  .today-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: start; }
   .prog-grid { grid-template-columns: 1.3fr 1fr; gap: 24px; align-items: start; }
   .prog-grid .span { grid-column: 1 / -1; }
   .plan-grid { grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
-  #toast { bottom: 28px; }
+  .timer { bottom: 28px; }
 }
 @media (max-width: 899px) { .today-grid > section + section { margin-top: 20px; } }
 @media (max-width: 420px) {
@@ -278,6 +412,7 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   .figures b { font-size: 28px; }
   .checks label { grid-template-columns: 40px 1fr 30px; gap: 10px; }
   .weigh input { width: 92px; font-size: 26px; }
+  .sheet { padding: 16px 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -285,6 +420,7 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <div class="wrap">
   <header class="mast">
     <h1>12 Weeks<span>減脂計畫</span></h1>
@@ -329,6 +465,7 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
             <div class="date"><div class="md" id="dayTitle"></div><div class="sess" id="dayPlan"></div></div>
             <button class="sq" id="nextDay" aria-label="後一天">›</button>
           </div>
+          <div class="strip" id="strip"></div>
           <div class="weigh">
             <div class="lb">早上體重<small>起床、上完廁所後量</small></div>
             <div class="ctl">
@@ -340,6 +477,15 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
           <ul class="checks" id="checks"></ul>
           <div class="tally"><div class="marks" id="marks"></div><span id="dayCnt">0 / 6</span><span class="st" id="saveStatus"></span></div>
           <div class="stamp" id="stamp" aria-hidden="true">DONE<small>全勤</small></div>
+        </div>
+
+        <div class="sheet session" id="session">
+          <div class="label"><span>Session</span><b id="wkWhen">今天的重訓</b></div>
+          <div class="sess-top"><h2 id="wkTitle"></h2><div class="cnt" id="wkProg">0<small>/ 0 組</small></div></div>
+          <div class="setbar" id="setbar"></div>
+          <p class="deload" id="deload" hidden>第 8 週減量週：重量不變，每個動作少 1 組</p>
+          <div id="workout"></div>
+          <p class="sess-note">按 ✓ 完成一組會自動開始休息計時。重量或次數沒填，會帶入上次的數字。</p>
         </div>
       </section>
     </div>
@@ -362,9 +508,24 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
             <svg class="chart" id="chart" viewBox="0 0 340 190" role="img" aria-label="每日體重和七日平均"></svg>
             <div class="tip" id="tip"></div>
           </div>
-          <div class="legend"><span><i style="border-color:var(--bar)"></i>每日</span><span><i style="border-color:var(--red)"></i>7 日平均</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>目標 72 kg</span></div>
+          <div class="legend" id="wLegend"><span><i style="border-color:var(--bar)"></i>每日</span><span><i style="border-color:var(--red)"></i>7 日平均</span><span><i style="border-color:var(--ink);border-top-style:dashed"></i>目標 72 kg</span></div>
           <p class="note" id="chartEmpty">記錄 2 天以上的體重就會出現走勢。</p>
         </div>
+      </section>
+      <section>
+        <div class="sheet">
+          <div class="label"><span>Strength</span><b>力量走勢</b></div>
+          <select id="liftSel" aria-label="選擇動作"></select>
+          <div class="chart-wrap"><svg class="chart" id="liftChart" viewBox="0 0 340 190" role="img" aria-label="估計 1RM 走勢"></svg></div>
+          <p class="note" id="liftEmpty">同一個動作練 2 次以上就會出現走勢。</p>
+          <div class="tbl"><table><thead><tr><th>日期</th><th>最重一組</th><th>總量</th><th>估計 1RM</th></tr></thead><tbody id="liftBody"></tbody></table></div>
+          <p class="note" style="margin-top:10px">估計 1RM 是用重量和次數換算的最大重量。減脂期能維持住就很好，往上就是賺到。</p>
+        </div>
+      </section>
+      <section class="span">
+        <div class="label"><span>Record board</span><b>個人最佳</b></div>
+        <div class="board" id="prs"></div>
+        <p class="note" id="prEmpty" style="margin-top:10px">完成重訓後，每個動作的最佳紀錄會出現在這裡。</p>
       </section>
       <section>
         <div class="printout">
@@ -385,10 +546,10 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
           </div>
         </div>
       </section>
-      <section class="span">
+      <section>
         <div class="sheet">
           <div class="label"><span>Backup</span><b>資料備份</b></div>
-          <p class="note" style="margin-bottom:12px">紀錄只存在這個瀏覽器。換手機或電腦前先匯出，再到新裝置匯入；同一天的資料以匯入的為準。</p>
+          <p class="note" style="margin-bottom:12px">紀錄只存在這個瀏覽器（主畫面圖示和 Safari 是分開的）。換手機或電腦前先匯出，再到新裝置匯入；同一天的資料以匯入的為準。</p>
           <div class="btn-row">
             <button class="btn line" id="exportBtn">匯出備份檔</button>
             <button class="btn line" id="importBtn">匯入備份檔</button>
@@ -415,6 +576,28 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
               <tr><td>內臟脂肪</td><td class="v">8</td><td class="v goal">6–7</td></tr>
             </tbody>
           </table>
+          <div class="road">
+            <div style="--c:var(--red)"><b>第一輪 12 週</b>減脂 6–7 kg，同時盡量增肌</div>
+            <div style="--c:var(--bar)"><b>維持</b>1–2 週</div>
+            <div style="--c:var(--ink)"><b>第二輪</b>再減到最終目標</div>
+          </div>
+          <div class="road-end"><span>長期目標・總共約 6–7 個月</span><span><b>15%</b> 體脂・約 66–68 kg</span></div>
+        </div>
+      </section>
+      <section>
+        <div class="printout">
+          <div class="ph"><b>起點 InBody</b><span>2026/11/27 22:16<br>健身工廠</span></div>
+          <div class="rcpt">
+            <span>體重</span><b>78.2 kg</b>
+            <span>體脂肪 / 體脂率</span><b>22.1 kg・28.3%</b>
+            <span>骨骼肌</span><b>31.5 kg</b>
+            <span>除脂體重</span><b>56.1 kg</b>
+            <span>內臟脂肪</span><b>8</b>
+            <span>腰臀比</span><b>0.90</b>
+            <span>基礎代謝</span><b class="hl">1582 kcal</b>
+            <span>InBody 評分</span><b>67</b>
+          </div>
+          <p class="rcpt-foot">男・32 歲・175 cm<br>和 2026/01/20 比：體重 +4.7 kg、骨骼肌 +1.1 kg、體脂率 26.3 → 28.3%<br>機器建議：目標 67.4 kg、脂肪 −12 kg、肌肉 +1.2 kg</p>
         </div>
       </section>
       <section>
@@ -422,11 +605,11 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
         <div class="phase-row">
           <div class="phase" data-phase="1"><div class="pl"></div><div>
             <h3>適應期 <span class="w">Week 1–4</span><span class="now">NOW</span></h3>
-            <ul><li>熱量 <b>1850–1900 kcal</b>，先把蛋白質吃夠</li><li>一、三、五練後爬坡走 20–25 分鐘（坡度 8–10%、時速 5）</li><li>目標約 <b>76 kg</b>，第 4 週量 InBody</li></ul>
+            <ul><li>熱量 <b>1850–1900 kcal</b>，先把蛋白質吃夠</li><li>一、三、五練後爬坡走 20–25 分鐘</li><li>目標約 <b>76 kg</b>，第 4 週量 InBody</li></ul>
           </div></div>
           <div class="phase" data-phase="2"><div class="pl"></div><div>
             <h3>穩定減脂期 <span class="w">Week 5–8</span><span class="now">NOW</span></h3>
-            <ul><li>有掉脂就維持熱量，沒動就少 <b>100–150 kcal</b></li><li>爬坡走 30 分鐘，坡度 10–12%；每天 10000 步</li><li>第 8 週減量週：重量不變，每個動作少 1 組</li><li>目標約 <b>74 kg</b>，第 8 週量 InBody</li></ul>
+            <ul><li>有掉脂就維持熱量，沒動就少 <b>100–150 kcal</b></li><li>爬坡走 30 分鐘；每天 <b>10000 步</b></li><li>第 8 週減量週：重量不變，每個動作少 1 組</li><li>目標約 <b>74 kg</b>，第 8 週量 InBody</li></ul>
           </div></div>
           <div class="phase" data-phase="3"><div class="pl"></div><div>
             <h3>衝刺期 <span class="w">Week 9–12</span><span class="now">NOW</span></h3>
@@ -437,13 +620,67 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
       <section>
         <div class="sheet">
           <div class="label"><span>Fuel</span><b>訓練日吃法</b></div>
+          <div class="fuel-h"><b>1800<small>kcal</small></b><span>休息日約 1600–1650<br>（午晚餐碳水各少 25 g）</span></div>
+          <div class="fuelbar" aria-label="四餐熱量分配">
+            <span style="flex:400;--c:var(--blue)">400</span><span style="flex:600;--c:var(--red)">600</span><span style="flex:220;--c:var(--yellow)" class="dk">220</span><span style="flex:580;--c:var(--green)">580</span>
+          </div>
+          <div class="fuel-k"><span style="flex:400">早餐</span><span style="flex:600">午餐</span><span style="flex:220">練後</span><span style="flex:580">晚餐</span></div>
           <dl class="meals">
-            <dt>早餐<small>~400 kcal</small></dt><dd>希臘優格或無糖豆漿＋冷凍藍莓 100g＋燕麥 30g 或茶葉蛋 2 顆</dd>
-            <dt>午餐<small>健康便當</small></dt><dd>選蛋白質多的主菜（雞胸、鮭魚、鯖魚、牛肉），飯可以吃完，醬料用一半</dd>
-            <dt>練前<small>~200 kcal</small></dt><dd>香蕉＋茶葉蛋，或一個飯糰；午餐太飽可省略</dd>
-            <dt>晚餐<small>練後</small></dt><dd>健康便當飯吃一半到 2/3，或超商雞胸＋茶葉蛋＋地瓜＋沙拉</dd>
+            <dt>早餐<small>400 kcal・P 30g</small></dt><dd>希臘優格或無糖豆漿＋冷凍藍莓 100g＋燕麥 30–40g 或茶葉蛋 2 顆</dd>
+            <dt>午餐<small>600 kcal・P 40g</small></dt><dd>健康便當，選蛋白質多的主菜（雞胸、鮭魚、鯖魚、牛肉），飯可以吃完，醬料用一半</dd>
+            <dt>練後<small>220 kcal・P 25g</small></dt><dd>乳清 1 匙＋香蕉 1 根（或燕麥 30–40g、小地瓜 1 條）。沒有練前點心；午餐到訓練隔 5 小時以上、練起來沒力時，香蕉改到練前吃</dd>
+            <dt>晚餐<small>580 kcal・P 45g</small></dt><dd>一份手掌大的肉就夠。健康便當飯吃一半到 2/3，或超商雞胸＋茶葉蛋＋地瓜＋沙拉；主菜偏小就加蛋或豆漿</dd>
           </dl>
-          <div class="daily"><b>每天：</b>蛋白質 130–140 g・水 2.5–3 公升・睡 7 小時以上。週末午晚餐飯量減半。</div>
+          <div class="daily"><b>每天：</b>蛋白質 140 g・水 2.5–3 公升・青菜三份＋奇異果・睡 7 小時以上</div>
+          <details class="more">
+            <summary>每餐巨量營養素</summary>
+            <div class="tbl">
+              <table>
+                <thead><tr><th>訓練日</th><th>熱量</th><th>蛋白質</th><th>碳水</th><th>脂肪</th></tr></thead>
+                <tbody>
+                  <tr><td>早餐</td><td>400</td><td>30g</td><td>45g</td><td>10g</td></tr>
+                  <tr><td>午餐</td><td>600</td><td>40g</td><td>70g</td><td>18g</td></tr>
+                  <tr><td>練後</td><td>220</td><td>25g</td><td>30g</td><td>2g</td></tr>
+                  <tr><td>晚餐</td><td>580</td><td>45g</td><td>55g</td><td>20g</td></tr>
+                  <tr class="sum"><td>合計</td><td>約 1800</td><td>140g</td><td>200g</td><td>50g</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="note" style="margin:8px 0 12px">替換時先讓蛋白質達標，熱量不超過就好。</p>
+          </details>
+          <details class="more">
+            <summary>食物換算表</summary>
+            <div class="tbl">
+              <table>
+                <thead><tr><th>食物</th><th>份量</th><th>蛋白質</th><th>熱量</th></tr></thead>
+                <tbody>
+                  <tr><td>雞胸肉（熟）</td><td>100g</td><td>31g</td><td>165</td></tr>
+                  <tr><td>超商即食雞胸</td><td>1 包</td><td>20–25g</td><td>120–150</td></tr>
+                  <tr><td>豬里肌</td><td>100g</td><td>22g</td><td>150</td></tr>
+                  <tr><td>瘦牛肉</td><td>100g</td><td>26g</td><td>180</td></tr>
+                  <tr><td>鮭魚</td><td>100g</td><td>22g</td><td>200</td></tr>
+                  <tr><td>鯖魚</td><td>100g</td><td>19g</td><td>250–300</td></tr>
+                  <tr><td>茶葉蛋</td><td>1 顆</td><td>7g</td><td>75</td></tr>
+                  <tr><td>板豆腐</td><td>100g</td><td>8g</td><td>90</td></tr>
+                  <tr><td>無糖豆漿</td><td>400ml</td><td>14–16g</td><td>140–160</td></tr>
+                  <tr><td>無糖希臘優格</td><td>1 杯</td><td>12–15g</td><td>100–130</td></tr>
+                  <tr><td>乳清</td><td>1 匙</td><td>20–25g</td><td>110–130</td></tr>
+                  <tr><td>鮮奶</td><td>240ml</td><td>8g</td><td>150</td></tr>
+                  <tr><td>白飯</td><td>1 碗</td><td>5g</td><td>280</td></tr>
+                  <tr><td>地瓜</td><td>中 1 條</td><td>2g</td><td>170</td></tr>
+                  <tr><td>燕麥</td><td>40g</td><td>5g</td><td>150</td></tr>
+                  <tr><td>香蕉</td><td>1 根</td><td>1g</td><td>100</td></tr>
+                  <tr><td>冷凍藍莓</td><td>100g</td><td>1g</td><td>60</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <ul class="plain" style="margin:10px 0 12px">
+              <li>蛋白質 10g ≈ 雞胸 35g ≈ 1.5 顆蛋 ≈ 半瓶豆漿</li>
+              <li>碳水 30g ≈ 半碗飯 ≈ 小地瓜 1 條 ≈ 香蕉 1 根多</li>
+              <li>鯖魚、雞腿等油脂多的肉熱量較高，選了就少吃一點飯</li>
+              <li>超商和便當盒上的營養標示最準</li>
+            </ul>
+          </details>
         </div>
       </section>
       <section>
@@ -453,13 +690,26 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
         </div>
       </section>
       <section>
+        <div class="sheet warn">
+          <div class="label"><span>Bench press</span><b>臥推注意</b></div>
+          <p class="note" style="margin-bottom:8px">左胸和手臂交界處只在較重重量時痛。</p>
+          <ul class="plain">
+            <li>暫時用 <b>4×8–10</b>、不會痛的重量</li>
+            <li>肩胛骨後收下壓，手肘和身體 45–70 度，槓落在胸部下緣</li>
+            <li>每次只加 <b>1–2.5 kg</b>，連續兩次不痛再往上</li>
+            <li>出現「啪」一聲、瘀青或休息也痛：停練就醫</li>
+            <li>調整後還是痛：找物理治療師</li>
+          </ul>
+        </div>
+      </section>
+      <section>
         <div class="sheet">
           <div class="label"><span>Incline walk</span><b>爬坡走設定</b></div>
           <ul class="plain">
-            <li>前 3 分鐘 0–3% 熱身，最後 3 分鐘降坡緩和</li>
+            <li>坡度 <b>8–10%</b> 起、時速 <b>4.5–5.5</b></li>
+            <li>前後各 3 分鐘 0–3% 熱身、緩和</li>
             <li>不抓扶手，身體微前傾，用臀腿出力</li>
-            <li>有點喘但能講完整句子</li>
-            <li>練完腿很痠時，坡度降到 6–8%</li>
+            <li>有點喘但能講完整句子；練完腿很痠時，坡度降到 6–8%</li>
           </ul>
         </div>
       </section>
@@ -469,8 +719,10 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
           <ul class="plain">
             <li>一週平均體重 2–3 週沒動：少 100–150 kcal</li>
             <li>重訓重量明顯下滑：加回一點澱粉</li>
+            <li>不吃低於基礎代謝 <b>1582 kcal</b></li>
             <li>聚餐：當天其他餐正常吃，隔天回到計畫，不用補償</li>
             <li>出國：目標改成維持，每餐有蛋白質、多走路；回來一週內不量 InBody</li>
+            <li>排便變少、偏臭：多吃青菜、奇異果，水喝夠</li>
           </ul>
         </div>
       </section>
@@ -485,6 +737,12 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
     <button role="tab" data-v="plan" aria-selected="false">計畫</button>
   </div>
 </nav>
+<div class="timer" id="timer" aria-live="polite">
+  <svg viewBox="0 0 46 46" aria-hidden="true"><circle class="tb" cx="23" cy="23" r="18"/><circle class="tf" id="tRing" cx="23" cy="23" r="18" stroke-dasharray="113.1" transform="rotate(-90 23 23)"/><circle class="tc" cx="23" cy="23" r="4"/></svg>
+  <div><b id="tTime">1:30</b><span id="tLabel">組間休息</span></div>
+  <button id="tPlus">+30 秒</button>
+  <button id="tSkip">跳過</button>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -493,13 +751,23 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   const START_W = 78.2, GOAL_W = 72.0;
   const BASE = { d: "2026-11-27", w: 78.2, f: 22.1, m: 31.5, v: 8 };
   const WEEKDAY = ["週日", "週一", "週二", "週三", "週四", "週五", "週六"];
-  const TRAIN = {
-    1: { n: "推（胸、肩、三頭）", x: "臥推 4×6–8、上斜啞鈴推 3×10、肩推 3×8–10、側平舉 3×15、三頭下壓 3×12", c: true },
-    2: { n: "拉（背、二頭）", x: "下拉或引體 4×8–10、槓鈴划船 3×8、坐姿划船 3×12、臉拉 3×15、二頭彎舉 3×12", c: false },
-    3: { n: "腿", x: "深蹲 4×6–8、羅馬尼亞硬舉 3×8–10、腿推 3×12、腿後勾 3×12、提踵 3×15", c: true },
-    4: { n: "上半身", x: "啞鈴臥推 3×10、下拉 3×10、啞鈴肩推 3×10、單臂划船 3×10、手臂超級組 3×12", c: false },
-    5: { n: "下半身＋核心", x: "硬舉 3×5、保加利亞分腿蹲 3×10、臀推 3×10、平板支撐 3×45 秒、懸垂舉腿 3×12", c: true },
+  const EX = {
+    bench: { n: "臥推" }, incline_db: { n: "上斜啞鈴推" }, ohp: { n: "肩推" }, lateral: { n: "側平舉" }, pushdown: { n: "三頭下壓" },
+    pulldown: { n: "滑輪下拉／引體" }, bbrow: { n: "槓鈴划船" }, cablerow: { n: "坐姿划船" }, facepull: { n: "臉拉" }, curl: { n: "二頭彎舉" },
+    squat: { n: "深蹲" }, rdl: { n: "羅馬尼亞硬舉" }, legpress: { n: "腿推" }, legcurl: { n: "腿後勾" }, calf: { n: "提踵" },
+    db_bench: { n: "啞鈴臥推" }, db_ohp: { n: "啞鈴肩推" }, db_row: { n: "單臂啞鈴划船" }, arms: { n: "手臂超級組" },
+    deadlift: { n: "硬舉" }, bss: { n: "保加利亞分腿蹲" }, hipthrust: { n: "臀推" }, plank: { n: "平板支撐", bw: true, u: "秒" }, hlr: { n: "懸垂舉腿", bw: true, u: "下" },
   };
+  const E = (id, s, r, rest = 90) => ({ id, s, r, rest });
+  const TRAIN = {
+    1: { n: "推（胸、肩、三頭）", c: true, ex: [E("bench", 4, "8–10", 120), E("incline_db", 3, "10"), E("ohp", 3, "8–10", 120), E("lateral", 3, "15", 60), E("pushdown", 3, "12", 60)] },
+    2: { n: "拉（背、二頭）", c: false, ex: [E("pulldown", 4, "8–10", 120), E("bbrow", 3, "8", 120), E("cablerow", 3, "12"), E("facepull", 3, "15", 60), E("curl", 3, "12", 60)] },
+    3: { n: "腿", c: true, ex: [E("squat", 4, "6–8", 150), E("rdl", 3, "8–10", 120), E("legpress", 3, "12"), E("legcurl", 3, "12", 60), E("calf", 3, "15", 60)] },
+    4: { n: "上半身", c: false, ex: [E("db_bench", 3, "10"), E("pulldown", 3, "10"), E("db_ohp", 3, "10"), E("db_row", 3, "10"), E("arms", 3, "12", 60)] },
+    5: { n: "下半身＋核心", c: true, ex: [E("deadlift", 3, "5", 150), E("bss", 3, "10/腳"), E("hipthrust", 3, "10"), E("plank", 3, "45 秒", 60), E("hlr", 3, "12", 60)] },
+  };
+  const WALKS = ["國父紀念館", "松菸", "四四南村", "象山步道", "永春崗步道"];
+  const exText = t => t.ex.map(e => EX[e.id].n + " " + e.s + "×" + e.r).join("、");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = id => document.getElementById(id);
 
@@ -510,10 +778,19 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   const parseKey = k => { const p = k.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); };
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const weekOf = d => Math.floor((d - START) / 864e5 / 7) + 1;
+  const monday = d => { const x = new Date(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
   const fmt = (n, dp) => (Math.round(n * 10 ** dp) / 10 ** dp).toFixed(dp);
-  const buzz = () => { try { navigator.vibrate && navigator.vibrate(10); } catch {} };
+  const md = k => { const d = parseKey(k); return (d.getMonth() + 1) + "/" + d.getDate(); };
+  const num = v => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+  const e1rm = (kg, r) => r <= 1 ? kg : kg * (1 + r / 30);
+  const buzz = (p = 10) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
   let toastT;
-  const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 1900); };
+  function toast(m, sub, pr) {
+    const t = $("toast"); t.textContent = m;
+    if (sub) { const s = document.createElement("small"); s.textContent = sub; t.appendChild(s); }
+    t.classList.toggle("pr", !!pr); t.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), pr ? 3200 : 1900);
+  }
 
   /* ---------- storage (this browser only) ---------- */
   function load() { try { const s = localStorage.getItem("cutplan"); if (s) { const o = JSON.parse(s); if (o && o.days) state = { days: o.days, inbody: o.inbody || [] }; } } catch {} }
@@ -561,11 +838,19 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   }
 
   /* ---------- hero ---------- */
+  let heroShown = null;
+  function countTo(el, to) {
+    const from = heroShown ?? START_W; heroShown = to;
+    if (reduce || Math.abs(to - from) < .05) { el.textContent = fmt(to, 1); return; }
+    const t0 = performance.now();
+    const f = t => { const p = Math.min(1, (t - t0) / 800), e = 1 - (1 - p) ** 3; el.textContent = fmt(from + (to - from) * e, 1); if (p < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
   function renderHero() {
     const ws = weights(), latest = ws.length ? ws[ws.length - 1].w : START_W;
     const avg7 = avgRange(addDays(today(), -6), today());
     const shown = avg7 != null ? avg7 : latest;
-    $("heroWeight").textContent = fmt(shown, 1);
+    countTo($("heroWeight"), shown);
     $("heroCap").textContent = avg7 != null ? "7-day average · 近 7 日平均" : ws.length ? "Latest · 最近一次" : "Start · 起點";
     const lost = Math.max(0, START_W - shown);
     $("figLost").textContent = fmt(lost, 1);
@@ -588,22 +873,39 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
 
   /* ---------- today log ---------- */
   const dayData = k => state.days[k] || (state.days[k] = {});
-  const cardioText = d => { const w = weekOf(d); return w <= 4 ? "20–25 分鐘，坡度 8–10%，時速 5" : w <= 8 ? "30 分鐘，坡度 10–12%" : "30–40 分鐘，坡度 10–12%"; };
+  const cardioText = d => { const w = weekOf(d); return w <= 4 ? "20–25 分鐘，坡度 8–10%，時速 4.5–5.5" : w <= 8 ? "30 分鐘，坡度 10–12%" : "30–40 分鐘，坡度 10–12%"; };
   function items(d) {
-    const t = TRAIN[d.getDay()], out = [];
-    if (t) { out.push(["train", "重訓", "完成重訓", t.x]); if (t.c) out.push(["cardio", "有氧", "爬坡走", cardioText(d)]); }
-    out.push(["protein", "蛋白", "蛋白質 130 g 以上", "每餐一個手掌大的肉、魚、蛋或豆腐"]);
-    out.push(["steps", "步數", "8000 步以上", t ? "" : "休息日也維持活動"]);
-    out.push(["water", "喝水", "2.5 公升以上", ""]);
+    const t = TRAIN[d.getDay()], out = [], w = weekOf(d);
+    if (t) { out.push(["train", "重訓", "完成重訓", t.n]); if (t.c) out.push(["cardio", "有氧", "爬坡走", cardioText(d)]); }
+    out.push(["protein", "蛋白", "蛋白質 140 g", "每餐一個手掌大的肉、魚、蛋或豆腐"]);
+    out.push(["veg", "蔬果", "青菜三份＋奇異果", "排便順、也比較有飽足感"]);
+    out.push(["steps", "步數", (w >= 5 ? "10000" : "8000") + " 步以上", t ? "" : "晚上散步：" + WALKS[Math.floor(d / 864e5) % WALKS.length]]);
+    out.push(["water", "喝水", "2.5–3 公升", ""]);
     out.push(["sleep", "睡眠", "睡滿 7 小時", ""]);
     return out;
   }
+  const completion = d => { const it = items(d), x = state.days[key(d)] || {}; return it.filter(([id]) => x[id]).length / it.length; };
+
+  function renderStrip() {
+    const m = monday(cur), box = $("strip"), C = 2 * Math.PI * 14;
+    box.innerHTML = "";
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(m, i), k = key(d), p = completion(d), b = document.createElement("button");
+      b.className = "dc" + (k === key(cur) ? " sel" : "") + (k === key(today()) ? " td" : "") + (p === 1 ? " full" : "");
+      b.disabled = k > key(today());
+      b.setAttribute("aria-label", (d.getMonth() + 1) + "/" + d.getDate() + " " + WEEKDAY[d.getDay()] + "，完成 " + Math.round(p * 100) + "%");
+      b.innerHTML = `<span class="dw">${"一二三四五六日"[i]}</span><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="14"/><circle class="fg" cx="18" cy="18" r="14" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 18 18)"/><text x="18" y="22.5" text-anchor="middle">${d.getDate()}</text></svg>`;
+      b.onclick = () => { cur = d; buzz(); renderToday(); };
+      box.appendChild(b);
+    }
+  }
+
   function renderToday() {
     const k = key(cur), d = state.days[k] || {}, dow = cur.getDay(), t = TRAIN[dow];
     const isToday = k === key(today());
     $("dayTitle").innerHTML = (isToday ? '<span class="tag-today">TODAY</span>' : "") + (cur.getMonth() + 1) + "/" + cur.getDate() + "<em>" + WEEKDAY[dow] + "</em>";
     const p = $("dayPlan");
-    p.textContent = t ? (t.n + (t.c ? "＋爬坡走" : "")) : "休息日・走路 8000 步";
+    p.textContent = t ? (t.n + (t.c ? "＋爬坡走" : "")) : "休息日・午晚餐碳水各少 25 g";
     p.className = "sess" + (t ? "" : " rest");
     $("nextDay").disabled = isToday;
     $("wInput").value = d.w != null ? d.w : "";
@@ -619,12 +921,14 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
       if (sub) { const sm = document.createElement("small"); sm.textContent = sub; tx.appendChild(sm); }
       cb.checked = !!d[id];
       cb.addEventListener("change", () => {
-        dayData(k)[id] = cb.checked; save(); buzz(); renderStats();
-        if (tally(cb.checked) === list.length && cb.checked) toast(isToday ? "今天全部完成" : "這天全部完成");
+        dayData(k)[id] = cb.checked; save(); buzz(); renderStats(); renderStrip();
+        if (tally(cb.checked) === list.length && cb.checked) { toast(isToday ? "今天全部完成" : "這天全部完成"); confetti(.5); }
       });
       ul.appendChild(li);
     });
     tally(false);
+    renderStrip();
+    renderWorkout();
   }
   function tally(animate) {
     const list = items(cur), d = state.days[key(cur)] || {};
@@ -661,8 +965,161 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
     }, { passive: true });
   })();
 
+  /* ---------- session: set-by-set log ---------- */
+  const setsFor = (e, d) => weekOf(d) === 8 ? Math.max(1, e.s - 1) : e.s;
+  function liftHistory(id, before) {
+    return Object.keys(state.days).filter(k => k < before && state.days[k].lifts && state.days[k].lifts[id]).sort().reverse()
+      .map(k => ({ k, sets: state.days[k].lifts[id].filter(s => s.done) })).filter(h => h.sets.length);
+  }
+  function bestBefore(id, k) { let b = 0; liftHistory(id, k).forEach(h => h.sets.forEach(s => { if (s.kg && s.r) b = Math.max(b, e1rm(s.kg, s.r)); })); return b; }
+  const setsText = (sets, meta) => sets.map(s => meta.bw ? s.r + (meta.u || "") : s.kg + "×" + s.r).join("、");
+  const openEx = {};
+  let popAt = null;
+
+  function renderWorkout() {
+    const t = TRAIN[cur.getDay()], sec = $("session");
+    if (!t) { sec.hidden = true; return; }
+    sec.hidden = false;
+    const k = key(cur), isToday = k === key(today()), lifts = (state.days[k] || {}).lifts || {}, box = $("workout");
+    $("wkWhen").textContent = isToday ? "今天的重訓" : md(k) + " 的重訓";
+    $("wkTitle").textContent = t.n;
+    $("deload").hidden = weekOf(cur) !== 8;
+    box.innerHTML = "";
+    let total = 0, doneN = 0, autoOpen = !t.ex.some(e => openEx[k + ":" + e.id]);
+    const bar = [];
+    t.ex.forEach((e, ei) => {
+      const meta = EX[e.id], target = setsFor(e, cur), ok = k + ":" + e.id;
+      const sets = lifts[e.id] || Array.from({ length: target }, () => ({ kg: null, r: null, done: false }));
+      const prev = liftHistory(e.id, k)[0];
+      const nDone = sets.filter(s => s.done).length;
+      total += sets.length; doneN += nDone;
+      sets.forEach((s, si) => bar.push(`<i class="${s.done ? (s.pr ? "pr" : "on") : ""}${si === 0 && ei ? " gap" : ""}"></i>`));
+      if (openEx[ok] == null && autoOpen && nDone < sets.length) { openEx[ok] = true; autoOpen = false; }
+      const open = !!openEx[ok];
+
+      const card = document.createElement("div");
+      card.className = "ex" + (nDone >= sets.length ? " done" : "");
+      card.dataset.open = String(open); card.dataset.id = e.id;
+      const h = document.createElement("button");
+      h.className = "ex-h"; h.setAttribute("aria-expanded", String(open));
+      h.innerHTML = `<span class="no">${String(ei + 1).padStart(2, "0")}</span><span class="nm"><b></b><small></small></span><span class="n">${nDone}/${sets.length}</span><span class="chev" aria-hidden="true">▾</span>`;
+      h.querySelector("b").textContent = meta.n;
+      h.querySelector("small").textContent = target + " 組 × " + e.r + "・休息 " + e.rest + " 秒";
+      h.onclick = () => { openEx[ok] = card.dataset.open !== "true"; card.dataset.open = String(openEx[ok]); h.setAttribute("aria-expanded", String(openEx[ok])); buzz(); };
+      card.appendChild(h);
+
+      const body = document.createElement("div"); body.className = "ex-b";
+      const last = document.createElement("p"); last.className = "last";
+      last.textContent = prev ? "上次 " + md(prev.k) + "：" + setsText(prev.sets, meta) : "第一次練這個動作，先找一個做得標準的重量";
+      body.appendChild(last);
+      if (e.id === "bench") body.insertAdjacentHTML("beforeend", '<p class="caution">用不會痛的重量。肩胛後收下壓、手肘 45–70 度、槓落胸部下緣；每次只加 1–2.5 kg。</p>');
+      body.insertAdjacentHTML("beforeend", meta.bw
+        ? `<div class="sets-h bw"><span>#</span><span>${meta.u === "秒" ? "秒數" : "次數"}</span><span></span></div>`
+        : '<div class="sets-h"><span>#</span><span>KG</span><span>次數</span><span></span></div>');
+
+      const ensure = () => { const dd = dayData(k); dd.lifts = dd.lifts || {}; if (!dd.lifts[e.id]) dd.lifts[e.id] = sets; return dd.lifts[e.id]; };
+      sets.forEach((s, si) => {
+        const hint = prev ? (prev.sets[si] || prev.sets[prev.sets.length - 1]) : null;
+        const row = document.createElement("div");
+        row.className = "setrow" + (meta.bw ? " bw" : "") + (s.done ? " ok" : "") + (s.pr ? " pr" : "");
+        row.insertAdjacentHTML("beforeend", `<span class="sn">${si + 1}</span>`);
+        const field = (val, ph, unit, label, step, im, set) => {
+          const f = document.createElement("div"); f.className = "fld";
+          const i = document.createElement("input"); i.type = "number"; i.inputMode = im; i.step = step;
+          i.setAttribute("aria-label", meta.n + " 第 " + (si + 1) + " 組" + label);
+          if (val != null) i.value = val; if (ph != null) i.placeholder = ph;
+          i.onchange = () => { set(num(i.value)); save(); };
+          f.appendChild(i); f.insertAdjacentHTML("beforeend", `<span class="u">${unit}</span>`); row.appendChild(f);
+          return i;
+        };
+        const kgI = meta.bw ? null : field(s.kg, hint?.kg, "kg", "重量", "0.5", "decimal", v => { ensure()[si].kg = v; });
+        const rI = field(s.r, hint?.r, meta.u || "下", meta.u === "秒" ? "秒數" : "次數", "1", "numeric", v => { ensure()[si].r = v; });
+        const db = document.createElement("button");
+        db.className = "dbtn" + (popAt === ok + ":" + si ? " pop" : "");
+        db.textContent = s.pr ? "PR" : "✓";
+        db.setAttribute("aria-label", (s.done ? "取消完成 " : "完成 ") + meta.n + " 第 " + (si + 1) + " 組");
+        db.onclick = () => {
+          const arr = ensure(), st = arr[si];
+          const wasAll = allDone(k);
+          popAt = null;
+          if (!st.done) {
+            if (kgI) { st.kg = num(kgI.value) ?? num(kgI.placeholder); }
+            st.r = num(rI.value) ?? num(rI.placeholder);
+            if ((kgI && st.kg == null) || st.r == null) { (st.r == null ? rI : kgI).focus(); toast("先填" + (st.r == null ? (meta.u === "秒" ? "秒數" : "次數") : "重量")); return; }
+            st.done = true; st.pr = false; popAt = ok + ":" + si; buzz(15);
+            if (!meta.bw) {
+              const before = bestBefore(e.id, k), val = e1rm(st.kg, st.r);
+              let todayBest = 0; arr.forEach((x, xi) => { if (xi !== si && x.done && x.kg && x.r) todayBest = Math.max(todayBest, e1rm(x.kg, x.r)); });
+              if (before > 0 && val > before + .01 && val > todayBest + .01) {
+                arr.forEach(x => { x.pr = false; }); st.pr = true;
+                toast("新紀錄！" + meta.n, st.kg + " kg × " + st.r + " 下・估計 1RM " + fmt(val, 1) + " kg", true); confetti(1); buzz([30, 40, 30]);
+              }
+            }
+            dayData(k).train = true;
+            if (!arr.some(x => !x.done)) {
+              openEx[ok] = false;
+              const nx = t.ex[ei + 1]; if (nx) { openEx[k + ":" + nx.id] = true; setTimeout(() => { const c = box.querySelector(`[data-id="${nx.id}"]`); c && c.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); }, 60); }
+            }
+            const more = arr.some(x => !x.done) || ei < t.ex.length - 1;
+            if (isToday && more) startTimer(e.rest);
+          } else { st.done = false; st.pr = false; }
+          save(); renderToday(); renderStats(); renderLifts(); renderPRs();
+          if (!wasAll && allDone(k)) { stopTimer(); toast("今天的重訓完成", "記得爬坡走和練後乳清" , false); confetti(.7); }
+        };
+        row.appendChild(db); body.appendChild(row);
+      });
+      const add = document.createElement("button"); add.className = "addset"; add.textContent = "＋ 加一組";
+      add.onclick = () => { ensure().push({ kg: null, r: null, done: false }); openEx[ok] = true; save(); renderWorkout(); };
+      body.appendChild(add); card.appendChild(body); box.appendChild(card);
+    });
+    $("wkProg").innerHTML = `${doneN}<small>/ ${total} 組</small>`;
+    $("setbar").innerHTML = bar.join("");
+  }
+  function allDone(k) {
+    const t = TRAIN[parseKey(k).getDay()], l = (state.days[k] || {}).lifts || {};
+    return !!t && t.ex.every(e => l[e.id] && l[e.id].length && l[e.id].every(s => s.done));
+  }
+
+  /* ---------- rest timer ---------- */
+  let tEnd = 0, tLen = 0, tRAF = null, tHide = null;
+  const RING = 113.1;
+  function startTimer(sec) { tLen = sec; tEnd = Date.now() + sec * 1000; clearTimeout(tHide); const el = $("timer"); el.classList.remove("end"); el.classList.add("on"); $("tLabel").textContent = "組間休息"; tick(); }
+  function tick() {
+    cancelAnimationFrame(tRAF);
+    const left = Math.max(0, tEnd - Date.now()), s = Math.ceil(left / 1000);
+    $("tTime").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    $("tRing").setAttribute("stroke-dashoffset", RING * (1 - left / (tLen * 1000)));
+    if (left <= 0) { $("timer").classList.add("end"); $("tLabel").textContent = "開始下一組"; buzz([200, 100, 200]); tHide = setTimeout(stopTimer, 5000); return; }
+    tRAF = requestAnimationFrame(tick);
+  }
+  function stopTimer() { cancelAnimationFrame(tRAF); clearTimeout(tHide); $("timer").classList.remove("on", "end"); }
+  $("tPlus").onclick = () => {
+    if (tEnd < Date.now()) { tEnd = Date.now(); tLen = 0; clearTimeout(tHide); $("timer").classList.remove("end"); $("tLabel").textContent = "組間休息"; }
+    tEnd += 30000; tLen += 30; tick();
+  };
+  $("tSkip").onclick = stopTimer;
+
+  /* ---------- confetti: little plates ---------- */
+  function confetti(amount) {
+    if (reduce) return;
+    const cv = $("fx"), ctx = cv.getContext("2d"), dpr = devicePixelRatio || 1;
+    cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cs = getComputedStyle(document.documentElement);
+    const cols = ["--red", "--blue", "--yellow", "--green", "--ink"].map(v => cs.getPropertyValue(v).trim());
+    const ps = Array.from({ length: Math.round(110 * amount) }, (_, i) => ({
+      x: innerWidth / 2 + (Math.random() - .5) * 60, y: innerHeight * .3, vx: (Math.random() - .5) * 13, vy: -Math.random() * 11 - 4,
+      w: Math.random() * 4 + 4, h: Math.random() * 14 + 10, c: cols[i % cols.length], a: Math.random() * 6, va: (Math.random() - .5) * .35,
+    }));
+    const t0 = performance.now();
+    const f = t => {
+      ctx.clearRect(0, 0, innerWidth, innerHeight);
+      ps.forEach(p => { p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy; p.a += p.va; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+      if (t - t0 < 2400) requestAnimationFrame(f); else ctx.clearRect(0, 0, innerWidth, innerHeight);
+    };
+    requestAnimationFrame(f);
+  }
+
   /* ---------- progress ---------- */
-  const monday = d => { const x = new Date(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
   function renderStats() {
     const m = monday(today()), thisAvg = avgRange(m, addDays(m, 6)), lastAvg = avgRange(addDays(m, -7), addDays(m, -1));
     $("sAvg").textContent = thisAvg != null ? fmt(thisAvg, 1) : "—";
@@ -672,20 +1129,27 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
     let n = 0; for (let i = 0; i < 7; i++) { const x = state.days[key(addDays(m, i))]; if (x && x.train) n++; }
     $("sTrain").textContent = n;
   }
+  const svgEl = svg => (n, a) => { const e = document.createElementNS("http://www.w3.org/2000/svg", n); for (const p in a) e.setAttribute(p, a[p]); svg.appendChild(e); return e; };
+  function drawOn(path) {
+    if (reduce) return;
+    let len = 0; try { len = path.getTotalLength(); } catch {}
+    if (!len) return;
+    path.style.strokeDasharray = len; path.style.strokeDashoffset = len; path.getBoundingClientRect();
+    path.style.transition = "stroke-dashoffset 1.1s cubic-bezier(.3,.7,.2,1)"; path.style.strokeDashoffset = 0;
+  }
   let pts = [];
   function renderChart() {
     const svg = $("chart"), ws = weights(), empty = $("chartEmpty");
     svg.innerHTML = ""; pts = [];
-    if (ws.length < 2) { empty.hidden = false; svg.style.display = "none"; return; }
-    empty.hidden = true; svg.style.display = "";
+    if (ws.length < 2) { empty.hidden = false; svg.style.display = "none"; $("wLegend").hidden = true; return; }
+    empty.hidden = true; svg.style.display = ""; $("wLegend").hidden = false;
     const W = 340, H = 190, pl = 34, pr = 12, pt = 14, pb = 26;
     const t0 = parseKey(ws[0].k).getTime(); let t1 = parseKey(ws[ws.length - 1].k).getTime(); if (t1 === t0) t1 = t0 + 864e5;
     const vals = ws.map(x => x.w).concat([GOAL_W]);
     const lo = Math.floor(Math.min(...vals) - .5), hi = Math.ceil(Math.max(...vals) + .5);
     const X = k => pl + (parseKey(k).getTime() - t0) / (t1 - t0) * (W - pl - pr);
     const Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
-    const NS = "http://www.w3.org/2000/svg";
-    const el = (n, a) => { const e = document.createElementNS(NS, n); for (const p in a) e.setAttribute(p, a[p]); svg.appendChild(e); return e; };
+    const el = svgEl(svg);
     const step = Math.max(1, Math.ceil((hi - lo) / 4));
     for (let v = lo; v <= hi; v += step) {
       el("line", { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), stroke: "var(--rule)", "stroke-width": 1 });
@@ -696,7 +1160,7 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
     const path = avg.map((p, i) => (i ? "L" : "M") + p.x.toFixed(1) + "," + p.y.toFixed(1)).join(" ");
     el("path", { d: path + ` L${avg[avg.length - 1].x},${H - pb} L${avg[0].x},${H - pb} Z`, fill: "var(--red)", opacity: .08 });
     ws.forEach(x => el("rect", { x: X(x.k) - 2, y: Y(x.w) - 2, width: 4, height: 4, fill: "var(--bar)" }));
-    el("path", { d: path, fill: "none", stroke: "var(--red)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "square" });
+    drawOn(el("path", { d: path, fill: "none", stroke: "var(--red)", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "square" }));
     const last = avg[avg.length - 1];
     el("rect", { x: last.x - 5, y: last.y - 5, width: 10, height: 10, fill: "var(--red)" });
     const d0 = parseKey(ws[0].k), d1 = parseKey(ws[ws.length - 1].k);
@@ -724,6 +1188,66 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
     svg.addEventListener("touchmove", show, { passive: true });
     svg.addEventListener("pointerleave", hide); svg.addEventListener("touchend", () => setTimeout(hide, 1400));
   })();
+
+  /* strength */
+  const liftIds = () => {
+    const seen = new Set();
+    Object.values(state.days).forEach(d => d.lifts && Object.keys(d.lifts).forEach(id => { if (EX[id] && !EX[id].bw && d.lifts[id].some(s => s.done && s.kg && s.r)) seen.add(id); }));
+    return Object.keys(EX).filter(id => seen.has(id));
+  };
+  const topSet = sets => sets.filter(s => s.kg && s.r).reduce((a, s) => !a || e1rm(s.kg, s.r) > e1rm(a.kg, a.r) ? s : a, null);
+  function renderLifts() {
+    const sel = $("liftSel"), ids = liftIds(), keep = sel.value, svg = $("liftChart");
+    sel.innerHTML = "";
+    if (!ids.length) {
+      sel.innerHTML = "<option>還沒有重訓紀錄</option>"; sel.disabled = true;
+      svg.style.display = "none"; $("liftEmpty").hidden = false; $("liftBody").innerHTML = ""; return;
+    }
+    sel.disabled = false;
+    ids.forEach(id => { const o = document.createElement("option"); o.value = id; o.textContent = EX[id].n; sel.appendChild(o); });
+    sel.value = ids.includes(keep) ? keep : ids.includes("bench") ? "bench" : ids[0];
+    const id = sel.value, hist = liftHistory(id, "9999").reverse().filter(h => topSet(h.sets));
+    const series = hist.map(h => { const s = topSet(h.sets); return { k: h.k, y: e1rm(s.kg, s.r) }; });
+    svg.innerHTML = "";
+    if (series.length < 2) { svg.style.display = "none"; $("liftEmpty").hidden = false; }
+    else {
+      svg.style.display = ""; $("liftEmpty").hidden = true;
+      const W = 340, H = 190, pl = 34, pr = 12, pt = 14, pb = 26, el = svgEl(svg);
+      const t0 = parseKey(series[0].k).getTime(), t1 = parseKey(series[series.length - 1].k).getTime() || t0 + 864e5;
+      const ys = series.map(p => p.y), lo = Math.floor((Math.min(...ys) - 2) / 5) * 5, hi = Math.ceil((Math.max(...ys) + 2) / 5) * 5;
+      const X = k => pl + (parseKey(k).getTime() - t0) / Math.max(1, t1 - t0) * (W - pl - pr), Y = v => pt + (hi - v) / (hi - lo) * (H - pt - pb);
+      const step = Math.max(5, Math.ceil((hi - lo) / 4 / 5) * 5);
+      for (let v = lo; v <= hi; v += step) {
+        el("line", { x1: pl, x2: W - pr, y1: Y(v), y2: Y(v), stroke: "var(--rule)", "stroke-width": 1 });
+        el("text", { x: pl - 6, y: Y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--muted)", "font-family": "IBM Plex Mono, monospace" }).textContent = v;
+      }
+      drawOn(el("path", { d: series.map((p, i) => (i ? "L" : "M") + X(p.k).toFixed(1) + "," + Y(p.y).toFixed(1)).join(" "), fill: "none", stroke: "var(--blue)", "stroke-width": 3, "stroke-linejoin": "round" }));
+      const best = Math.max(...ys);
+      series.forEach(p => el("rect", { x: X(p.k) - 4, y: Y(p.y) - 4, width: 8, height: 8, fill: p.y === best ? "var(--yellow)" : "var(--blue)" }));
+      el("text", { x: pl, y: H - 6, "font-size": 11, fill: "var(--muted)", "font-family": "IBM Plex Mono, monospace" }).textContent = md(series[0].k);
+      el("text", { x: W - pr, y: H - 6, "text-anchor": "end", "font-size": 11, fill: "var(--muted)", "font-family": "IBM Plex Mono, monospace" }).textContent = md(series[series.length - 1].k);
+    }
+    const tb = $("liftBody"); tb.innerHTML = "";
+    hist.slice().reverse().slice(0, 8).forEach(h => {
+      const s = topSet(h.sets), vol = h.sets.reduce((a, x) => a + (x.kg || 0) * (x.r || 0), 0), tr = document.createElement("tr");
+      [md(h.k), s.kg + " × " + s.r, Math.round(vol) + " kg", fmt(e1rm(s.kg, s.r), 1)].forEach(c => { const td = document.createElement("td"); td.textContent = c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+  }
+  $("liftSel").onchange = renderLifts;
+  function renderPRs() {
+    const box = $("prs"), ids = liftIds(), week = key(addDays(today(), -6));
+    box.innerHTML = ""; $("prEmpty").hidden = !!ids.length; box.hidden = !ids.length;
+    ids.forEach(id => {
+      let best = null, bk = null;
+      liftHistory(id, "9999").forEach(h => { const s = topSet(h.sets); if (s && (!best || e1rm(s.kg, s.r) > e1rm(best.kg, best.r))) { best = s; bk = h.k; } });
+      if (!best) return;
+      const c = document.createElement("div"); c.className = "rec" + (bk >= week ? " fresh" : "");
+      c.innerHTML = `<b></b><div class="v">${best.kg}<small> kg × ${best.r}</small></div><span>${md(bk)} · 1RM ${fmt(e1rm(best.kg, best.r), 1)}</span>`;
+      c.querySelector("b").textContent = EX[id].n;
+      box.appendChild(c);
+    });
+  }
 
   function renderInbody() {
     const tb = $("ibBody"); tb.innerHTML = "";
@@ -793,10 +1317,10 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
       const t = TRAIN[i], tr = document.createElement("tr"); if (i === dow) tr.className = "today";
       tr.innerHTML = `<td class="day">${WEEKDAY[i]}</td><td><div class="s"></div><div class="x"></div></td>`;
       const s = tr.querySelector(".s"); s.textContent = t.n; if (t.c) s.insertAdjacentHTML("beforeend", '<span class="c">+ 爬坡走</span>');
-      tr.querySelector(".x").textContent = t.x; tb.appendChild(tr);
+      tr.querySelector(".x").textContent = exText(t); tb.appendChild(tr);
     });
     const tr = document.createElement("tr"); if (dow === 0 || dow === 6) tr.className = "today";
-    tr.innerHTML = '<td class="day">週末</td><td><div class="s">休息</div><div class="x">走路 8000 步以上</div></td>'; tb.appendChild(tr);
+    tr.innerHTML = '<td class="day">週末</td><td><div class="s">休息</div><div class="x">晚上散步 8000 步以上：' + WALKS.join("、") + '</div></td>'; tb.appendChild(tr);
   }
 
   /* ---------- tabs ---------- */
@@ -806,16 +1330,23 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
     tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.v === v)));
     views.forEach(n => { $("v-" + n).hidden = n !== v; });
     if (push) { if (v === "today") history.replaceState(null, "", location.pathname + location.search); else if (location.hash !== "#" + v) location.hash = v; }
-    if (v === "progress") { renderStats(); renderChart(); }
+    if (v === "progress") { renderStats(); renderChart(); renderLifts(); renderPRs(); }
     if (v === "today") { shownPlates = 0; renderHero(); }
     window.scrollTo(0, 0);
   }
   tabs.forEach(t => t.addEventListener("click", () => { buzz(); show(t.dataset.v); }));
   addEventListener("hashchange", () => { const h = location.hash.slice(1); show(views.includes(h) ? h : "today", false); });
 
-  function renderAll() { renderHero(); renderToday(); renderStats(); renderChart(); renderInbody(); renderPlan(); }
+  function renderAll() { renderHero(); renderToday(); renderStats(); renderChart(); renderLifts(); renderPRs(); renderInbody(); renderPlan(); }
   load(); renderAll();
   const h = location.hash.slice(1); if (views.includes(h)) show(h, false);
+  // A day change while the app sits open in the background: move "today" forward.
+  let todayKey = key(today());
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible" || key(today()) === todayKey) return;
+    if (key(cur) === todayKey) cur = today();
+    todayKey = key(today()); renderAll();
+  });
 })();
 </script>
 <script>
