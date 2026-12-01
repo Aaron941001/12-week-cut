@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261201163318">
+<meta name="build" content="20261201171521">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>12 週減脂計畫</title>
 <meta name="description" content="12 週減脂：每日打卡、重訓逐組紀錄、體重與力量走勢、InBody 紀錄與完整計畫">
@@ -33,27 +33,30 @@
   --good: #26914a;
   --warn: #c4561a;
   --on-plate: #ffffff;
+  --tape: #ece5cf;
+  --shadow: rgba(22,24,28,.22);
   --display: "Archivo", "Arial Narrow", "Noto Sans TC", sans-serif;
   --text: "Noto Sans TC", -apple-system, "PingFang TC", sans-serif;
   --print: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --safe-b: env(safe-area-inset-bottom, 0px);
+  --speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill-opacity='.5'%3E%3Ccircle cx='12' cy='18' r='1.2' fill='%231d5bbf'/%3E%3Ccircle cx='88' cy='30' r='1' fill='%23f0b400'/%3E%3Ccircle cx='54' cy='71' r='1.3' fill='%23888'/%3E%3Ccircle cx='121' cy='96' r='1.1' fill='%231d5bbf'/%3E%3Ccircle cx='30' cy='118' r='1' fill='%23aaa'/%3E%3Ccircle cx='104' cy='131' r='1.2' fill='%23888'/%3E%3Ccircle cx='70' cy='12' r='.9' fill='%23aaa'/%3E%3Ccircle cx='132' cy='54' r='1' fill='%23888'/%3E%3Ccircle cx='8' cy='76' r='.9' fill='%23f0b400'/%3E%3Ccircle cx='76' cy='104' r='1' fill='%23aaa'/%3E%3C/g%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --floor: #131518; --sheet: #1c1f23; --ink: #eceef0; --muted: #959ca4; --rule: #2d3137;
     --red: #ff4d4f; --blue: #4d8dff; --yellow: #ffc933; --green: #3ec46d; --white-plate: #e6e8ea;
-    --plate-edge: #0c0d0f; --bar: #6f777f; --good: #3ec46d; --warn: #ff8a4d; --on-plate: #ffffff; color-scheme: dark;
+    --plate-edge: #0c0d0f; --bar: #6f777f; --good: #3ec46d; --warn: #ff8a4d; --on-plate: #ffffff; --tape: #d8cfb2; --shadow: rgba(0,0,0,.6); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --floor: #131518; --sheet: #1c1f23; --ink: #eceef0; --muted: #959ca4; --rule: #2d3137;
   --red: #ff4d4f; --blue: #4d8dff; --yellow: #ffc933; --green: #3ec46d; --white-plate: #e6e8ea;
-  --plate-edge: #0c0d0f; --bar: #6f777f; --good: #3ec46d; --warn: #ff8a4d; --on-plate: #ffffff; color-scheme: dark;
+  --plate-edge: #0c0d0f; --bar: #6f777f; --good: #3ec46d; --warn: #ff8a4d; --on-plate: #ffffff; --tape: #d8cfb2; --shadow: rgba(0,0,0,.6); color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--floor); color: var(--ink);
+  margin: 0; background: var(--floor) var(--speckle); color: var(--ink);
   font-family: var(--text); font-size: 16px; line-height: 1.6;
   padding-top: env(safe-area-inset-top, 0px);
 }
@@ -65,11 +68,11 @@ button { font: inherit; color: inherit; }
 .wrap {
   max-width: 1080px; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 12px calc(96px + var(--safe-b));
+  padding-block: 12px calc(100px + var(--safe-b));
 }
 
 /* ---------- masthead ---------- */
-.mast { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 8px 16px; border-bottom: 3px solid var(--ink); }
+.mast { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 8px 16px; border-bottom: 3px solid var(--ink); }
 .mast h1 { margin: 0; font-family: var(--display); font-stretch: 125%; font-weight: 900; font-size: 20px; letter-spacing: -.01em; line-height: 1; text-transform: uppercase; }
 .mast h1 span { font-family: var(--text); font-stretch: normal; font-size: 15px; font-weight: 900; letter-spacing: .04em; margin-left: 8px; text-transform: none; }
 .mast .wk { font-family: var(--display); font-stretch: 75%; font-weight: 700; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
@@ -110,7 +113,7 @@ nav.top { display: none; }
 .block .phases span { border-top: 2px solid var(--ph); padding-top: 3px; }
 
 /* ---------- sheets ---------- */
-.sheet { background: var(--sheet); border: 1px solid var(--rule); padding: 18px; }
+.sheet { --pad: 18px; background: var(--sheet); border: 1px solid var(--rule); padding: 18px var(--pad); }
 .label { font-family: var(--display); font-stretch: 75%; font-weight: 800; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .label b { color: var(--ink); font-family: var(--text); font-stretch: normal; letter-spacing: .04em; }
 .stack { display: grid; gap: 18px; }
@@ -239,7 +242,7 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-app
 
 /* rest timer */
 .timer {
-  position: fixed; left: 50%; bottom: calc(70px + var(--safe-b)); z-index: 25; display: flex; align-items: center; gap: 12px;
+  position: fixed; left: 50%; bottom: calc(74px + var(--safe-b)); z-index: 25; display: flex; align-items: center; gap: 12px;
   padding: 8px 8px 8px 10px; background: var(--ink); color: var(--sheet); box-shadow: 0 12px 30px rgba(0,0,0,.3); white-space: nowrap;
   transform: translate(-50%, 30px); opacity: 0; visibility: hidden; transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s, visibility .35s;
 }
@@ -392,6 +395,64 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
 #toast small { display: block; font-family: var(--text); font-stretch: normal; font-size: 13px; font-weight: 700; }
 #fx { position: fixed; inset: 0; pointer-events: none; z-index: 39; }
 
+
+/* ---------- platform: the dark lifting platform behind the hero, the same in both themes ---------- */
+.platform {
+  --ink: #f1f2f3; --muted: #9aa1a8; --rule: #30343a; --sheet: #1d2024; --floor: #121417; --bar: #aab1b8; --plate-edge: #000;
+  --red: #ff3b3e; --blue: #3d7cff; --yellow: #ffc21a; --green: #2fbf63; --white-plate: #eef0f1; --shadow: rgba(0,0,0,.6);
+  position: relative; color: var(--ink);
+  background: radial-gradient(120% 70% at 50% -10%, rgba(255,255,255,.10), transparent 60%), #121417 var(--speckle);
+  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 4px 22px;
+  border-bottom: 4px solid #000;
+}
+.platform::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: repeating-linear-gradient(90deg, transparent 0 39px, rgba(255,255,255,.05) 39px 40px); pointer-events: none; }
+.platform > * { position: relative; z-index: 1; }
+.hero .kick-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.lights { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); letter-spacing: .06em; }
+.lights i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #3a3f46; background: #1a1d21; }
+.lights i.w { background: radial-gradient(circle at 35% 30%, #fff, #dfe3e6 60%); border-color: #fff; box-shadow: 0 0 10px rgba(255,255,255,.55); }
+.lights i.r { background: radial-gradient(circle at 35% 30%, #ff8a8c, #e0262a 60%); border-color: #ff5a5d; box-shadow: 0 0 10px rgba(255,59,62,.55); }
+.lights i.on { animation: lamp .5s cubic-bezier(.2,.9,.3,1.4) backwards; }
+@keyframes lamp { from { transform: scale(.3); opacity: 0; } }
+
+/* gaffer-tape labels */
+.label > span:first-child {
+  display: inline-block; background: var(--tape); color: #2a2620; padding: 3px 12px 2px; font-size: 13px; letter-spacing: .14em;
+  transform: rotate(-1.2deg); box-shadow: 0 2px 4px rgba(0,0,0,.18);
+  clip-path: polygon(0 10%, 4% 0, 30% 6%, 62% 0, 96% 5%, 100% 0, 98% 50%, 100% 100%, 70% 94%, 36% 100%, 3% 95%, 0 100%, 2% 50%);
+}
+.label { align-items: center; }
+
+/* depth */
+.sheet, .printout { box-shadow: 0 18px 30px -24px var(--shadow), 0 1px 0 var(--rule); }
+.sheet { border-top: 4px solid var(--ink); }
+.phase .pl { background: radial-gradient(circle at 34% 28%, rgba(255,255,255,.35), transparent 50%), var(--pc); }
+.figures b, .hero .now { text-wrap: nowrap; }
+
+/* week strip: filled days get the plate's rim */
+.dc .rim { fill: none; stroke: none; }
+.dc.full .rim { stroke: rgba(255,255,255,.35); stroke-width: 1; }
+.dc.full svg { filter: drop-shadow(0 3px 4px var(--shadow)); }
+
+/* the exercise on the platform right now */
+.ex[data-open="true"] .ex-h { background: var(--ink); color: var(--sheet); margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); width: calc(100% + 2 * var(--pad)); }
+.ex[data-open="true"] .ex-h small, .ex[data-open="true"] .ex-h .chev { color: color-mix(in srgb, var(--sheet) 65%, transparent); }
+.ex[data-open="true"] .ex-h .no, .ex[data-open="true"] .ex-h .n { color: var(--red); }
+.ex[data-open="true"] .ex-b { padding-top: 14px; }
+.ex-h .no { font-size: 24px; }
+
+/* reveal on scroll */
+.rv { opacity: 0; transform: translateY(16px); }
+.rv.in { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s cubic-bezier(.2,.8,.2,1); }
+
+/* tab bar: dark, like the platform */
+nav.tabs { background: #121417; border-top: 1px solid #000; color: #8a9199; }
+nav.tabs button { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 60px; font-size: 11.5px; color: #8a9199; }
+nav.tabs button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+nav.tabs button[aria-selected=true] { color: #fff; }
+nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; right: 30%; background: #ff3b3e; }
+
 /* ---------- wide screens ---------- */
 @media (min-width: 900px) {
   .wrap { padding-block: 20px 48px; }
@@ -404,6 +465,7 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   .prog-grid .span { grid-column: 1 / -1; }
   .plan-grid { grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
   .timer { bottom: 28px; }
+  .platform { margin: 0; padding: 4px 24px 24px; }
 }
 @media (max-width: 899px) { .today-grid > section + section { margin-top: 20px; } }
 @media (max-width: 420px) {
@@ -412,7 +474,7 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   .figures b { font-size: 28px; }
   .checks label { grid-template-columns: 40px 1fr 30px; gap: 10px; }
   .weigh input { width: 92px; font-size: 26px; }
-  .sheet { padding: 16px 14px; }
+  .sheet { --pad: 14px; padding-block: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -435,9 +497,9 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   <!-- TODAY -->
   <main class="view" id="v-today">
     <div class="today-grid">
-      <section>
+      <section class="platform">
         <div class="hero">
-          <div class="kicker" id="heroCap">7-day average</div>
+          <div class="kick-row"><div class="kicker" id="heroCap">7-day average</div><div class="lights" title="每週判定：白燈＝週平均比前一週輕，紅燈＝沒有" aria-label="近三週判定"><span>週判定</span><span id="lights" style="display:flex;gap:6px"></span></div></div>
           <div class="row">
             <div class="now"><span id="heroWeight">78.2</span><small>kg</small></div>
             <div class="figs">
@@ -732,9 +794,9 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
 
 <nav class="tabs" role="tablist" aria-label="分頁">
   <div class="in">
-    <button role="tab" data-v="today" aria-selected="true">今天</button>
-    <button role="tab" data-v="progress" aria-selected="false">進度</button>
-    <button role="tab" data-v="plan" aria-selected="false">計畫</button>
+    <button role="tab" data-v="today" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="1"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>今天</button>
+    <button role="tab" data-v="progress" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M5 15l4-4 4 3 6-7"/><path d="M15 7h4v4"/></svg>進度</button>
+    <button role="tab" data-v="plan" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20"/><rect x="5" y="6" width="3" height="12" rx=".5"/><rect x="16" y="6" width="3" height="12" rx=".5"/><rect x="8.5" y="8.5" width="2" height="7" rx=".5"/><rect x="13.5" y="8.5" width="2" height="7" rx=".5"/></svg>計畫</button>
   </div>
 </nav>
 <div class="timer" id="timer" aria-live="polite">
@@ -814,27 +876,56 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
   function drawBar(lost) {
     const svg = $("bar"), NS = "http://www.w3.org/2000/svg";
     const full = Math.max(0, Math.min(SLOTS.length, Math.floor(lost))), part = lost - Math.floor(lost);
-    const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
-    svg.innerHTML = "";
-    const cy = 60;
-    el("rect", { x: 4, y: cy - 3, width: 392, height: 6, rx: 1, fill: "var(--bar)" });
-    el("rect", { x: 112, y: cy - 4, width: 176, height: 8, fill: "var(--bar)", opacity: .6 });
-    for (let i = 0; i < 22; i++) el("line", { x1: 118 + i * 7.5, x2: 122 + i * 7.5, y1: cy - 4, y2: cy + 4, stroke: "var(--floor)", "stroke-width": 1, opacity: .7 });
-    [[90, 12], [298, 12]].forEach(([x, w]) => el("rect", { x, y: cy - 9, width: w, height: 18, rx: 2, fill: "var(--ink)" }));
-    const W = 10, G = 2;
+    const el = (n, a, parent = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+    svg.innerHTML = `<defs>
+      <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d747b"/><stop offset=".35" stop-color="#f4f6f7"/><stop offset=".6" stop-color="#9aa2a9"/><stop offset="1" stop-color="#4b5157"/></linearGradient>
+      <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".35" stop-color="#fff" stop-opacity=".06"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+      <radialGradient id="floorshadow"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    </defs>`;
+    const cy = 58;
+    el("ellipse", { cx: 200, cy: 114, rx: 190, ry: 6, fill: "url(#floorshadow)" });
+    el("rect", { x: 100, y: cy - 3.5, width: 200, height: 7, fill: "url(#chrome)" });
+    for (let i = 0; i < 26; i++) el("line", { x1: 116 + i * 6.5, x2: 119 + i * 6.5, y1: cy - 3.5, y2: cy + 3.5, stroke: "#000", "stroke-width": .6, opacity: .18 });
+    [[4, 88], [308, 88]].forEach(([x, w]) => el("rect", { x, y: cy - 5, width: w, height: 10, rx: 1.5, fill: "url(#chrome)" }));
+    [[88, 12], [300, 12]].forEach(([x, w]) => el("rect", { x, y: cy - 11, width: w, height: 22, rx: 2, fill: "url(#chrome)" }));
+    const W = 10, G = 1.5;
     SLOTS.forEach(([col, h], i) => {
       const filled = i < full, partial = i === full && part > 0.05;
-      [[312 + i * (W + G), 1], [78 - i * (W + G), -1]].forEach(([x, dir]) => {
+      [[313 + i * (W + G), 1], [77 - i * (W + G), -1]].forEach(([x, dir]) => {
         if (filled) {
-          const r = el("rect", { x, y: cy - h / 2, width: W, height: h, rx: 2, fill: `var(--${col})`, stroke: "var(--plate-edge)", "stroke-opacity": .35, "stroke-width": 1, class: "plate" });
-          if (i >= shownPlates && !reduce) { r.classList.add("on"); r.style.setProperty("--from", (dir * 40) + "px"); r.style.animationDelay = (i * 80) + "ms"; }
+          const g = el("g", { class: "plate" });
+          el("rect", { x, y: cy - h / 2, width: W, height: h, rx: 2.5, fill: `var(--${col})` }, g);
+          el("rect", { x, y: cy - h / 2, width: W, height: h, rx: 2.5, fill: "url(#shine)" }, g);
+          el("rect", { x: x + .5, y: cy - h / 2 + .5, width: W - 1, height: h - 1, rx: 2.5, fill: "none", stroke: "#000", "stroke-opacity": .35 }, g);
+          el("rect", { x: x + 2.5, y: cy - h / 2 + 6, width: W - 5, height: 3, rx: 1, fill: "#000", opacity: .18 }, g);
+          el("rect", { x: x + 2.5, y: cy + h / 2 - 9, width: W - 5, height: 3, rx: 1, fill: "#000", opacity: .18 }, g);
+          if (i >= shownPlates && !reduce) { g.classList.add("on"); g.style.setProperty("--from", (dir * 46) + "px"); g.style.animationDelay = (i * 90) + "ms"; }
         } else {
-          el("rect", { x: x + .5, y: cy - h / 2 + .5, width: W - 1, height: h - 1, rx: 2, fill: "none", stroke: "var(--bar)", "stroke-dasharray": "3 3", "stroke-width": 1 });
-          if (partial) el("rect", { x, y: cy + h / 2 - h * part, width: W, height: h * part, rx: 2, fill: `var(--${col})`, opacity: .45 });
+          el("rect", { x: x + .5, y: cy - h / 2 + .5, width: W - 1, height: h - 1, rx: 2.5, fill: "var(--bar)", "fill-opacity": .05, stroke: "var(--bar)", "stroke-opacity": .22, "stroke-width": 1 });
+          if (partial) el("rect", { x, y: cy + h / 2 - h * part, width: W, height: h * part, rx: 2, fill: `var(--${col})`, opacity: .5 });
         }
       });
     });
+    if (full) [[313 + full * (W + G), 1], [77 - full * (W + G) + W - 7, -1]].forEach(([x]) => el("rect", { x, y: cy - 9, width: 7, height: 18, rx: 1.5, fill: "url(#chrome)", stroke: "#000", "stroke-opacity": .3 }));
     shownPlates = full;
+  }
+
+  /* weekly judging lights: white = the week's average came in under the week before */
+  let litWeeks = null;
+  function renderLights() {
+    const w = Math.min(12, weekOf(today())), box = $("lights"), out = [];
+    for (let i = w - 2; i <= w; i++) {
+      if (i < 1) { out.push('<i title="還沒開始"></i>'); continue; }
+      const from = addDays(START, (i - 1) * 7), avg = avgRange(from, addDays(from, 6));
+      const prev = i === 1 ? START_W : avgRange(addDays(from, -7), addDays(from, -1));
+      if (avg == null || prev == null) { out.push(`<i title="第 ${i} 週：資料不足"></i>`); continue; }
+      const good = avg < prev - .001;
+      out.push(`<i class="${good ? "w" : "r"}" title="第 ${i} 週平均 ${fmt(avg, 1)} kg（前一週 ${fmt(prev, 1)}）"></i>`);
+    }
+    const sig = out.join("");
+    box.innerHTML = sig;
+    if (sig !== litWeeks && !reduce) box.querySelectorAll("i.w, i.r").forEach((x, n) => { x.classList.add("on"); x.style.animationDelay = (300 + n * 160) + "ms"; });
+    litWeeks = sig;
   }
 
   /* ---------- hero ---------- */
@@ -857,6 +948,7 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
     $("figLeft").textContent = fmt(Math.max(shown - GOAL_W, 0), 1);
     $("figStreak").textContent = streak() + " 天";
     drawBar(lost);
+    renderLights();
 
     const w = weekOf(today());
     $("weekLabel").innerHTML = w < 1 ? "Starts <b>11/30</b>" : w > 12 ? "<b>Done</b>" : `Week <b>${w}</b> / 12`;
@@ -894,7 +986,7 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
       b.className = "dc" + (k === key(cur) ? " sel" : "") + (k === key(today()) ? " td" : "") + (p === 1 ? " full" : "");
       b.disabled = k > key(today());
       b.setAttribute("aria-label", (d.getMonth() + 1) + "/" + d.getDate() + " " + WEEKDAY[d.getDay()] + "，完成 " + Math.round(p * 100) + "%");
-      b.innerHTML = `<span class="dw">${"一二三四五六日"[i]}</span><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="14"/><circle class="fg" cx="18" cy="18" r="14" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 18 18)"/><text x="18" y="22.5" text-anchor="middle">${d.getDate()}</text></svg>`;
+      b.innerHTML = `<span class="dw">${"一二三四五六日"[i]}</span><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="14"/><circle class="rim" cx="18" cy="18" r="10.5"/><circle class="fg" cx="18" cy="18" r="14" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p)}" transform="rotate(-90 18 18)"/><text x="18" y="22.5" text-anchor="middle">${d.getDate()}</text></svg>`;
       b.onclick = () => { cur = d; buzz(); renderToday(); };
       box.appendChild(b);
     }
@@ -1339,6 +1431,11 @@ nav.tabs button[aria-selected=true]::before { content: ""; position: absolute; l
 
   function renderAll() { renderHero(); renderToday(); renderStats(); renderChart(); renderLifts(); renderPRs(); renderInbody(); renderPlan(); }
   load(); renderAll();
+  if (!reduce && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll("#v-progress .sheet, #v-progress .printout, #v-progress .figures, #v-progress .board, #v-plan .sheet, #v-plan .printout, #v-plan .phase, #session")
+      .forEach(x => { x.classList.add("rv"); io.observe(x); });
+  }
   const h = location.hash.slice(1); if (views.includes(h)) show(h, false);
   // A day change while the app sits open in the background: move "today" forward.
   let todayKey = key(today());
