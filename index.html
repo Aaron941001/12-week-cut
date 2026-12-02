@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261201171521">
+<meta name="build" content="20261202101500">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>12 週減脂計畫</title>
 <meta name="description" content="12 週減脂：每日打卡、重訓逐組紀錄、體重與力量走勢、InBody 紀錄與完整計畫">
@@ -238,6 +238,13 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-app
 .setrow.ok .dbtn.pop { animation: pop .35s cubic-bezier(.2,.9,.3,1.5); }
 @keyframes pop { from { transform: scale(.6); } }
 .addset { width: 100%; min-height: 44px; border: 1.5px dashed var(--rule); background: none; color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 2px; }
+.swap { margin: 0 0 12px; }
+.swap-l { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; }
+.swap-o { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); }
+.swap-o::-webkit-scrollbar { display: none; }
+.swap-o button { flex: none; min-height: 36px; padding: 0 12px; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--sheet); color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.swap-o button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+.swap-o button:disabled { opacity: .35; cursor: default; }
 .sess-note { font-size: 12.5px; color: var(--muted); margin: 12px 0 0; }
 
 /* rest timer */
@@ -547,7 +554,7 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
           <div class="setbar" id="setbar"></div>
           <p class="deload" id="deload" hidden>第 8 週減量週：重量不變，每個動作少 1 組</p>
           <div id="workout"></div>
-          <p class="sess-note">按 ✓ 完成一組會自動開始休息計時。重量或次數沒填，會帶入上次的數字。</p>
+          <p class="sess-note">按 ✓ 完成一組會自動開始休息計時。重量或次數沒填，會帶入上次的數字。器材被佔用時，打開動作就能換成替代動作。</p>
         </div>
       </section>
     </div>
@@ -819,6 +826,31 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
     squat: { n: "深蹲" }, rdl: { n: "羅馬尼亞硬舉" }, legpress: { n: "腿推" }, legcurl: { n: "腿後勾" }, calf: { n: "提踵" },
     db_bench: { n: "啞鈴臥推" }, db_ohp: { n: "啞鈴肩推" }, db_row: { n: "單臂啞鈴划船" }, arms: { n: "手臂超級組" },
     deadlift: { n: "硬舉" }, bss: { n: "保加利亞分腿蹲" }, hipthrust: { n: "臀推" }, plank: { n: "平板支撐", bw: true, u: "秒" }, hlr: { n: "懸垂舉腿", bw: true, u: "下" },
+    // substitutes for when the equipment is taken
+    smith_bench: { n: "史密斯臥推" }, machine_press: { n: "坐姿推胸機" }, pushup: { n: "伏地挺身", bw: true, u: "下" },
+    incline_smith: { n: "史密斯上斜推" }, incline_machine: { n: "上斜推胸機" }, machine_shoulder: { n: "肩推機" },
+    cable_lateral: { n: "繩索側平舉" }, machine_lateral: { n: "側平舉機" }, oh_ext: { n: "繩索過頭三頭伸展" }, db_kickback: { n: "啞鈴三頭後踢" },
+    assist_pullup: { n: "輔助引體機" }, machine_pulldown: { n: "下拉機（分動式）" }, tbar_row: { n: "T 槓划船" }, machine_row: { n: "胸靠划船機" },
+    reverse_fly: { n: "反向飛鳥機" }, db_rear: { n: "啞鈴俯身飛鳥" }, db_curl: { n: "啞鈴彎舉" }, cable_curl: { n: "繩索彎舉" }, hammer: { n: "錘式彎舉" },
+    smith_squat: { n: "史密斯深蹲" }, hack_squat: { n: "哈克深蹲" }, goblet: { n: "高腳杯深蹲" },
+    db_rdl: { n: "啞鈴羅馬尼亞硬舉" }, smith_rdl: { n: "史密斯羅馬尼亞硬舉" }, back_ext: { n: "45 度背伸" },
+    ball_curl: { n: "抗力球腿彎舉", bw: true, u: "下" }, smith_calf: { n: "史密斯提踵" }, seated_calf: { n: "坐姿提踵" }, lp_calf: { n: "腿推機提踵" },
+    db_lunge: { n: "啞鈴弓箭步" }, stepup: { n: "啞鈴登階" }, smith_split: { n: "史密斯分腿蹲" },
+    smith_hipthrust: { n: "史密斯臀推" }, hip_machine: { n: "臀推機" }, glute_bridge: { n: "啞鈴臀橋" },
+    deadbug: { n: "死蟲式", bw: true, u: "下", r: "10/側" }, ab_wheel: { n: "健腹輪", bw: true, u: "下", r: "8–10" },
+    captain: { n: "羅馬椅抬腿", bw: true, u: "下" }, cable_crunch: { n: "繩索捲腹", r: "15" },
+  };
+  // slot → substitutes, in the order to try them; logged under the substitute's own id so history and PRs stay per movement
+  const ALT = {
+    bench: ["db_bench", "smith_bench", "machine_press", "pushup"], incline_db: ["incline_smith", "incline_machine"],
+    ohp: ["db_ohp", "machine_shoulder"], lateral: ["cable_lateral", "machine_lateral"], pushdown: ["oh_ext", "db_kickback"],
+    pulldown: ["assist_pullup", "machine_pulldown"], bbrow: ["tbar_row", "db_row", "machine_row"], cablerow: ["machine_row", "db_row"],
+    facepull: ["reverse_fly", "db_rear"], curl: ["db_curl", "cable_curl", "hammer"],
+    squat: ["smith_squat", "hack_squat", "goblet"], rdl: ["db_rdl", "smith_rdl", "back_ext"], legpress: ["hack_squat", "smith_squat", "goblet"],
+    legcurl: ["ball_curl", "back_ext"], calf: ["smith_calf", "seated_calf", "lp_calf"],
+    db_bench: ["machine_press", "smith_bench", "pushup"], db_ohp: ["machine_shoulder", "ohp"], db_row: ["cablerow", "machine_row"],
+    bss: ["db_lunge", "stepup", "smith_split"], hipthrust: ["smith_hipthrust", "hip_machine", "glute_bridge"],
+    plank: ["deadbug", "ab_wheel"], hlr: ["captain", "cable_crunch"],
   };
   const E = (id, s, r, rest = 90) => ({ id, s, r, rest });
   const TRAIN = {
@@ -826,7 +858,7 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
     2: { n: "拉（背、二頭）", c: false, ex: [E("pulldown", 4, "8–10", 120), E("bbrow", 3, "8", 120), E("cablerow", 3, "12"), E("facepull", 3, "15", 60), E("curl", 3, "12", 60)] },
     3: { n: "腿", c: true, ex: [E("squat", 4, "6–8", 150), E("rdl", 3, "8–10", 120), E("legpress", 3, "12"), E("legcurl", 3, "12", 60), E("calf", 3, "15", 60)] },
     4: { n: "上半身", c: false, ex: [E("db_bench", 3, "10"), E("pulldown", 3, "10"), E("db_ohp", 3, "10"), E("db_row", 3, "10"), E("arms", 3, "12", 60)] },
-    5: { n: "下半身＋核心", c: true, ex: [E("deadlift", 3, "5", 150), E("bss", 3, "10/腳"), E("hipthrust", 3, "10"), E("plank", 3, "45 秒", 60), E("hlr", 3, "12", 60)] },
+    5: { n: "下半身＋核心", c: true, ex: [E("rdl", 4, "6–8", 150), E("bss", 3, "10/腳"), E("hipthrust", 3, "10"), E("plank", 3, "45 秒", 60), E("hlr", 3, "12", 60)] },
   };
   const WALKS = ["國父紀念館", "松菸", "四四南村", "象山步道", "永春崗步道"];
   const exText = t => t.ex.map(e => EX[e.id].n + " " + e.s + "×" + e.r).join("、");
@@ -1067,6 +1099,7 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
   const setsText = (sets, meta) => sets.map(s => meta.bw ? s.r + (meta.u || "") : s.kg + "×" + s.r).join("、");
   const openEx = {};
   let popAt = null;
+  const pick = (k, slot) => (((state.days[k] || {}).swap) || {})[slot] || slot;
 
   function renderWorkout() {
     const t = TRAIN[cur.getDay()], sec = $("session");
@@ -1080,9 +1113,10 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
     let total = 0, doneN = 0, autoOpen = !t.ex.some(e => openEx[k + ":" + e.id]);
     const bar = [];
     t.ex.forEach((e, ei) => {
-      const meta = EX[e.id], target = setsFor(e, cur), ok = k + ":" + e.id;
-      const sets = lifts[e.id] || Array.from({ length: target }, () => ({ kg: null, r: null, done: false }));
-      const prev = liftHistory(e.id, k)[0];
+      const id = pick(k, e.id), meta = EX[id], swapped = id !== e.id, reps = (swapped && meta.r) || e.r;
+      const target = setsFor(e, cur), ok = k + ":" + e.id;
+      const sets = lifts[id] || Array.from({ length: target }, () => ({ kg: null, r: null, done: false }));
+      const prev = liftHistory(id, k)[0];
       const nDone = sets.filter(s => s.done).length;
       total += sets.length; doneN += nDone;
       sets.forEach((s, si) => bar.push(`<i class="${s.done ? (s.pr ? "pr" : "on") : ""}${si === 0 && ei ? " gap" : ""}"></i>`));
@@ -1096,7 +1130,7 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
       h.className = "ex-h"; h.setAttribute("aria-expanded", String(open));
       h.innerHTML = `<span class="no">${String(ei + 1).padStart(2, "0")}</span><span class="nm"><b></b><small></small></span><span class="n">${nDone}/${sets.length}</span><span class="chev" aria-hidden="true">▾</span>`;
       h.querySelector("b").textContent = meta.n;
-      h.querySelector("small").textContent = target + " 組 × " + e.r + "・休息 " + e.rest + " 秒";
+      h.querySelector("small").textContent = (swapped ? "代替" + EX[e.id].n + "・" : "") + target + " 組 × " + reps + "・休息 " + e.rest + " 秒";
       h.onclick = () => { openEx[ok] = card.dataset.open !== "true"; card.dataset.open = String(openEx[ok]); h.setAttribute("aria-expanded", String(openEx[ok])); buzz(); };
       card.appendChild(h);
 
@@ -1104,12 +1138,35 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
       const last = document.createElement("p"); last.className = "last";
       last.textContent = prev ? "上次 " + md(prev.k) + "：" + setsText(prev.sets, meta) : "第一次練這個動作，先找一個做得標準的重量";
       body.appendChild(last);
-      if (e.id === "bench") body.insertAdjacentHTML("beforeend", '<p class="caution">用不會痛的重量。肩胛後收下壓、手肘 45–70 度、槓落胸部下緣；每次只加 1–2.5 kg。</p>');
+      if (ALT[e.id]) {
+        // offer substitutes only before any set is ticked, and never one already on today's list
+        const taken = t.ex.filter(x => x !== e).map(x => pick(k, x.id));
+        const opts = [e.id, ...ALT[e.id]].filter(a => !taken.includes(a));
+        const locked = nDone > 0;
+        const sw = document.createElement("div"); sw.className = "swap";
+        sw.insertAdjacentHTML("beforeend", `<span class="swap-l">${locked ? "已開始，不能換動作" : "器材被佔用？換成"}</span>`);
+        const row = document.createElement("div"); row.className = "swap-o";
+        opts.forEach(a => {
+          const b = document.createElement("button"); b.type = "button";
+          b.textContent = (a === e.id ? "原本・" : "") + EX[a].n; b.disabled = locked && a !== id;
+          b.setAttribute("aria-pressed", String(a === id));
+          b.onclick = () => {
+            if (a === id || locked) return;
+            const dd = dayData(k); dd.swap = dd.swap || {};
+            if (dd.lifts && dd.lifts[id] && !dd.lifts[id].some(x => x.done)) delete dd.lifts[id];
+            if (a === e.id) delete dd.swap[e.id]; else dd.swap[e.id] = a;
+            openEx[ok] = true; buzz(); save(); renderWorkout();
+          };
+          row.appendChild(b);
+        });
+        sw.appendChild(row); body.appendChild(sw);
+      }
+      if (id === "bench") body.insertAdjacentHTML("beforeend", '<p class="caution">用不會痛的重量。肩胛後收下壓、手肘 45–70 度、槓落胸部下緣；每次只加 1–2.5 kg。</p>');
       body.insertAdjacentHTML("beforeend", meta.bw
         ? `<div class="sets-h bw"><span>#</span><span>${meta.u === "秒" ? "秒數" : "次數"}</span><span></span></div>`
         : '<div class="sets-h"><span>#</span><span>KG</span><span>次數</span><span></span></div>');
 
-      const ensure = () => { const dd = dayData(k); dd.lifts = dd.lifts || {}; if (!dd.lifts[e.id]) dd.lifts[e.id] = sets; return dd.lifts[e.id]; };
+      const ensure = () => { const dd = dayData(k); dd.lifts = dd.lifts || {}; if (!dd.lifts[id]) dd.lifts[id] = sets; return dd.lifts[id]; };
       sets.forEach((s, si) => {
         const hint = prev ? (prev.sets[si] || prev.sets[prev.sets.length - 1]) : null;
         const row = document.createElement("div");
@@ -1140,7 +1197,7 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
             if ((kgI && st.kg == null) || st.r == null) { (st.r == null ? rI : kgI).focus(); toast("先填" + (st.r == null ? (meta.u === "秒" ? "秒數" : "次數") : "重量")); return; }
             st.done = true; st.pr = false; popAt = ok + ":" + si; buzz(15);
             if (!meta.bw) {
-              const before = bestBefore(e.id, k), val = e1rm(st.kg, st.r);
+              const before = bestBefore(id, k), val = e1rm(st.kg, st.r);
               let todayBest = 0; arr.forEach((x, xi) => { if (xi !== si && x.done && x.kg && x.r) todayBest = Math.max(todayBest, e1rm(x.kg, x.r)); });
               if (before > 0 && val > before + .01 && val > todayBest + .01) {
                 arr.forEach(x => { x.pr = false; }); st.pr = true;
@@ -1169,7 +1226,7 @@ nav.tabs button[aria-selected=true]::before { top: 0; height: 4px; left: 30%; ri
   }
   function allDone(k) {
     const t = TRAIN[parseKey(k).getDay()], l = (state.days[k] || {}).lifts || {};
-    return !!t && t.ex.every(e => l[e.id] && l[e.id].length && l[e.id].every(s => s.done));
+    return !!t && t.ex.every(e => { const s = l[pick(k, e.id)]; return s && s.length && s.every(x => x.done); });
   }
 
   /* ---------- rest timer ---------- */
